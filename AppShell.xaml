@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="CampusSafeRide.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:CampusSafeRide"
+       xmlns:views="clr-namespace:CampusSafeRide.Views"
+       Title="CampusSafeRide">
+
+    <!--  Authentication Shell  -->
+    <ShellContent x:Name="LoginShellContent"
+                  Title="Login"
+                  ContentTemplate="{DataTemplate views:LoginPage}"
+                  Route="login" />
+
+    <ShellContent x:Name="SignUpShellContent"
+                  Title="Sign Up"
+                  ContentTemplate="{DataTemplate views:SignUpPage}"
+                  Route="signup" />
+
+    <ShellContent x:Name="StudentRegistrationShellContent"
+                  Title="Student Registration"
+                  ContentTemplate="{DataTemplate views:StudentRegistrationPage}"
+                  Route="student-registration" />
+
+    <ShellContent x:Name="DriverRegistrationShellContent"
+                  Title="Driver Registration"
+                  ContentTemplate="{DataTemplate views:DriverRegistrationPage}"
+                  Route="driver-registration" />
+
+    <!--  Main App Shell  -->
+    <TabBar Route="main">
+        <ShellContent Title="Home"
+                      ContentTemplate="{DataTemplate local:MainPage}"
+                      Icon="{FontImage Glyph=🏠,
+                                       FontFamily=SegoeFluentIcons,
+                                       Size=30}"
+                      Route="MainPage" />
+
+        <!--  Add more tabs as needed  -->
+        <ShellContent Title="Profile"
+                      ContentTemplate="{DataTemplate local:MainPage}"
+                      Icon="{FontImage Glyph=👤,
+                                       FontFamily=SegoeFluentIcons,
+                                       Size=30}"
+                      Route="Profile" />
+    </TabBar>
+
+</Shell>

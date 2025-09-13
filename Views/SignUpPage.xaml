@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CampusSafeRide.Views.SignUpPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
+             x:DataType="viewmodels:AuthenticationViewModel"
+             Title="Join Campus Safe Ride"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <StackLayout Padding="40" Spacing="25" VerticalOptions="CenterAndExpand">
+            
+            <!-- App Logo/Title -->
+            <Label Text="Campus Safe Ride" 
+                   FontSize="32" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center" 
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            
+            <Label Text="Choose your account type" 
+                   FontSize="18" 
+                   HorizontalOptions="Center" 
+                   TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" 
+                   Margin="0,0,0,20" />
+
+            <!-- Student Registration Card -->
+            <Frame BackgroundColor="{AppThemeBinding Light=White, Dark=#2D2D30}" 
+                   BorderColor="#512BD4" 
+                   CornerRadius="12" 
+                   Padding="20"
+                   HasShadow="True">
+                <StackLayout Spacing="15">
+                    <Label Text="🎓" 
+                           FontSize="40" 
+                           HorizontalOptions="Center" />
+                    
+                    <Label Text="Student" 
+                           FontSize="20" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    
+                    <Label Text="Register as a University of Jos student to track your rides and report incidents" 
+                           FontSize="14" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                           HorizontalTextAlignment="Center" />
+                    
+                    <Button Text="Register as Student" 
+                            BackgroundColor="#512BD4" 
+                            TextColor="White" 
+                            CornerRadius="8" 
+                            HeightRequest="45" 
+                            FontSize="16" 
+                            FontAttributes="Bold"
+                            Clicked="OnStudentRegistrationClicked" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Driver Registration Card -->
+            <Frame BackgroundColor="{AppThemeBinding Light=White, Dark=#2D2D30}" 
+                   BorderColor="#FF9800" 
+                   CornerRadius="12" 
+                   Padding="20"
+                   HasShadow="True">
+                <StackLayout Spacing="15">
+                    <Label Text="🚗" 
+                           FontSize="40" 
+                           HorizontalOptions="Center" />
+                    
+                    <Label Text="Driver" 
+                           FontSize="20" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    
+                    <Label Text="Apply to become an official Campus Safe Ride driver. Requires admin approval." 
+                           FontSize="14" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                           HorizontalTextAlignment="Center" />
+                    
+                    <Button Text="Apply as Driver" 
+                            BackgroundColor="#FF9800" 
+                            TextColor="White" 
+                            CornerRadius="8" 
+                            HeightRequest="45" 
+                            FontSize="16" 
+                            FontAttributes="Bold"
+                            Clicked="OnDriverRegistrationClicked" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Admin Access Card (Contact Admin) -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#FFF3E0, Dark=#2D2D30}" 
+                   BorderColor="{AppThemeBinding Light=Orange, Dark=DarkOrange}" 
+                   CornerRadius="12" 
+                   Padding="20"
+                   HasShadow="True">
+                <StackLayout Spacing="15">
+                    <Label Text="👨‍💼" 
+                           FontSize="40" 
+                           HorizontalOptions="Center" />
+                    
+                    <Label Text="Administrator" 
+                           FontSize="20" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=DarkOrange, Dark=Orange}" />
+                    
+                    <Label Text="Administrator accounts are created by system administrators. Contact IT support for access." 
+                           FontSize="14" 
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                           HorizontalTextAlignment="Center" />
+                    
+                    <Button Text="Contact Support" 
+                            BackgroundColor="Transparent" 
+                            TextColor="{AppThemeBinding Light=DarkOrange, Dark=Orange}" 
+                            BorderColor="{AppThemeBinding Light=DarkOrange, Dark=Orange}"
+                            BorderWidth="2"
+                            CornerRadius="8" 
+                            HeightRequest="45" 
+                            FontSize="16"
+                            Clicked="OnContactSupportClicked" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Back to Sign In Link -->
+            <StackLayout Orientation="Horizontal" HorizontalOptions="Center" Margin="0,20,0,0">
+                <Label Text="Already have an account?" 
+                       TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                <Label Text="Sign In" 
+                       TextColor="#512BD4" 
+                       FontAttributes="Bold">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSignInTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </StackLayout>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

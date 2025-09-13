@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CampusSafeRide.Views.QRCodeScannerPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CampusSafeRide.ViewModels"
+             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+             Title="Scan QR Code"
+             x:DataType="vm:QRCodeScannerViewModel"
+             BackgroundColor="{DynamicResource PageBackgroundColor}">
+
+    <Grid>
+        <!--  Camera view for scanning  -->
+        <zxing:CameraBarcodeReaderView x:Name="CameraView" BarcodesDetected="OnBarcodesDetected" IsVisible="{Binding IsScanning}" />
+
+        <!--  Overlay for scanning guidance  -->
+        <Grid IsVisible="{Binding IsScanning}">
+            <!--  Semi-transparent overlay  -->
+            <BoxView Opacity="0.5" Color="Black" />
+
+            <!--  Scanning area outline  -->
+            <Frame BackgroundColor="Transparent"
+                   BorderColor="White"
+                   CornerRadius="10"
+                   HasShadow="False"
+                   HeightRequest="250"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   WidthRequest="250">
+
+                <!--  Corner indicators  -->
+                <Grid>
+                    <!--  Top-left corner  -->
+                    <BoxView HeightRequest="3"
+                             HorizontalOptions="Start"
+                             VerticalOptions="Start"
+                             WidthRequest="20"
+                             Color="White" />
+                    <BoxView HeightRequest="20"
+                             HorizontalOptions="Start"
+                             VerticalOptions="Start"
+                             WidthRequest="3"
+                             Color="White" />
+
+                    <!--  Top-right corner  -->
+                    <BoxView HeightRequest="3"
+                             HorizontalOptions="End"
+                             VerticalOptions="Start"
+                             WidthRequest="20"
+                             Color="White" />
+                    <BoxView HeightRequest="20"
+                             HorizontalOptions="End"
+                             VerticalOptions="Start"
+                             WidthRequest="3"
+                             Color="White" />
+
+                    <!--  Bottom-left corner  -->
+                    <BoxView HeightRequest="3"
+                             HorizontalOptions="Start"
+                             VerticalOptions="End"
+                             WidthRequest="20"
+                             Color="White" />
+                    <BoxView HeightRequest="20"
+                             HorizontalOptions="Start"
+                             VerticalOptions="End"
+                             WidthRequest="3"
+                             Color="White" />
+
+                    <!--  Bottom-right corner  -->
+                    <BoxView HeightRequest="3"
+                             HorizontalOptions="End"
+                             VerticalOptions="End"
+                             WidthRequest="20"
+                             Color="White" />
+                    <BoxView HeightRequest="20"
+                             HorizontalOptions="End"
+                             VerticalOptions="End"
+                             WidthRequest="3"
+                             Color="White" />
+                </Grid>
+            </Frame>
+        </Grid>
+
+        <!--  Top controls  -->
+        <StackLayout Margin="20,50,20,0"
+                     HorizontalOptions="FillAndExpand"
+                     IsVisible="{Binding IsScanning}"
+                     Orientation="Horizontal"
+                     VerticalOptions="Start">
+
+            <!--  Cancel button  -->
+            <Button Padding="20,10"
+                    BackgroundColor="Black"
+                    Command="{Binding CancelScanningCommand}"
+                    CornerRadius="20"
+                    HorizontalOptions="Start"
+                    Text="Cancel"
+                    TextColor="White" />
+
+            <Label />
+
+            <!--  Flashlight toggle  -->
+            <Button BackgroundColor="Black"
+                    Command="{Binding ToggleFlashlightCommand}"
+                    CornerRadius="20"
+                    HeightRequest="50"
+                    HorizontalOptions="End"
+                    Text="💡"
+                    TextColor="White"
+                    WidthRequest="50" />
+        </StackLayout>
+
+        <!--  Bottom status area  -->
+        <StackLayout Margin="20" IsVisible="{Binding IsScanning}" VerticalOptions="End">
+
+            <!--  Status message  -->
+            <Frame Padding="20"
+                   BackgroundColor="Black"
+                   CornerRadius="10"
+                   Opacity="0.8">
+                <Label FontSize="16"
+                       HorizontalTextAlignment="Center"
+                       Text="{Binding StatusMessage}"
+                       TextColor="White" />
+            </Frame>
+        </StackLayout>
+
+        <!--  Loading overlay  -->
+        <Grid BackgroundColor="Black" IsVisible="{Binding IsLoading}" Opacity="0.8">
+            <StackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                <ActivityIndicator HeightRequest="50"
+                                   IsRunning="True"
+                                   WidthRequest="50"
+                                   Color="White" />
+                <Label Margin="0,20,0,0"
+                       FontSize="16"
+                       HorizontalTextAlignment="Center"
+                       Text="{Binding StatusMessage}"
+                       TextColor="White" />
+            </StackLayout>
+        </Grid>
+
+        <!--  Results overlay  -->
+        <Grid BackgroundColor="Black" IsVisible="{Binding ShowResults}" Opacity="0.9">
+            <Frame Margin="40"
+                   Padding="30"
+                   BackgroundColor="White"
+                   CornerRadius="15"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+
+                <StackLayout Spacing="20">
+                    <!--  Success icon  -->
+                    <Label FontSize="48"
+                           HorizontalTextAlignment="Center"
+                           IsVisible="{Binding IsSuccess}"
+                           Text="✅" />
+
+                    <!--  Error icon  -->
+                    <Label FontSize="48"
+                           HorizontalTextAlignment="Center"
+                           IsVisible="{Binding IsSuccess, Converter={StaticResource InvertedBoolConverter}}"
+                           Text="❌" />
+
+                    <!--  Success content  -->
+                    <StackLayout IsVisible="{Binding IsSuccess}" Spacing="10">
+                        <Label FontAttributes="Bold"
+                               FontSize="20"
+                               HorizontalTextAlignment="Center"
+                               Text="Ride Logged Successfully!" />
+
+                        <Label FontSize="16" HorizontalTextAlignment="Center" Text="{Binding DriverName}" />
+
+                        <Label FontSize="14"
+                               HorizontalTextAlignment="Center"
+                               Text="{Binding VehicleId, StringFormat='Vehicle: {0}'}"
+                               TextColor="Gray" />
+                    </StackLayout>
+
+                    <!--  Error content  -->
+                    <StackLayout IsVisible="{Binding IsSuccess, Converter={StaticResource InvertedBoolConverter}}" Spacing="10">
+                        <Label FontAttributes="Bold"
+                               FontSize="20"
+                               HorizontalTextAlignment="Center"
+                               Text="Scan Failed" />
+
+                        <Label FontSize="14"
+                               HorizontalTextAlignment="Center"
+                               Text="{Binding ErrorMessage}"
+                               TextColor="Red" />
+                    </StackLayout>
+
+                    <!--  Action buttons  -->
+                    <StackLayout HorizontalOptions="Center" Orientation="Horizontal" Spacing="20">
+                        <Button Padding="20,10"
+                                BackgroundColor="{DynamicResource Primary}"
+                                Command="{Binding ResetScannerCommand}"
+                                CornerRadius="20"
+                                IsVisible="{Binding IsSuccess, Converter={StaticResource InvertedBoolConverter}}"
+                                Text="Scan Again"
+                                TextColor="White" />
+
+                        <Button Padding="20,10"
+                                BackgroundColor="{DynamicResource Primary}"
+                                Command="{Binding CancelScanningCommand}"
+                                CornerRadius="20"
+                                IsVisible="{Binding IsSuccess}"
+                                Text="Done"
+                                TextColor="White" />
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+        </Grid>
+    </Grid>
+</ContentPage>

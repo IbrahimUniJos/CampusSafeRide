@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CampusSafeRide.Views.DriverRegistrationPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
+             Title="Driver Registration"
+             x:DataType="viewmodels:DriverRegistrationViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView VerticalScrollBarVisibility="Never">
+        <StackLayout Padding="20" Spacing="15">
+
+            <!--  Header  -->
+            <Label FontAttributes="Bold"
+                   FontSize="24"
+                   HorizontalOptions="Center"
+                   Text="Driver Registration"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <Label Margin="0,0,0,10"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   Text="Apply to become an official Campus Safe Ride driver"
+                   TextColor="{AppThemeBinding Light=Gray,
+                                               Dark=LightGray}" />
+
+            <!--  Progress Indicator  -->
+            <Frame Padding="15"
+                   BackgroundColor="{AppThemeBinding Light=#F8F9FA,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8"
+                   IsVisible="{Binding IsLoading}">
+                <StackLayout>
+                    <Label FontAttributes="Bold"
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           Text="{Binding CurrentStep}"
+                           TextColor="{AppThemeBinding Light=Black,
+                                                       Dark=White}" />
+                    <ProgressBar Margin="0,10,0,0" Progress="{Binding RegistrationProgress}" ProgressColor="#FF9800" />
+                    <Label FontSize="12"
+                           HorizontalOptions="Center"
+                           Text="Please wait while we process your application..."
+                           TextColor="{AppThemeBinding Light=Gray,
+                                                       Dark=LightGray}" />
+                </StackLayout>
+            </Frame>
+
+            <!--  Personal Information Section  -->
+            <Label Margin="0,10,0,5"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Text="Personal Information"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <!--  Full Name  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       Placeholder="Full Name *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding FullName}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Driver ID  -->
+            <StackLayout>
+                <Frame Padding="0"
+                       BackgroundColor="{AppThemeBinding Light=White,
+                                                         Dark=#2D2D30}"
+                       BorderColor="{AppThemeBinding Light=LightGray,
+                                                     Dark=Gray}"
+                       CornerRadius="8">
+                    <Entry BackgroundColor="Transparent"
+                           Placeholder="Driver ID (e.g., DRV001) *"
+                           PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                              Dark=LightGray}"
+                           Text="{Binding DriverId}"
+                           TextColor="{AppThemeBinding Light=Black,
+                                                       Dark=White}" />
+                </Frame>
+
+                <Label Margin="10,2,0,0"
+                       FontSize="12"
+                       IsVisible="{Binding DriverIdValidationMessage, Converter={StaticResource StringToBoolConverter}}"
+                       Text="{Binding DriverIdValidationMessage}"
+                       TextColor="{Binding IsDriverIdValid, Converter={StaticResource BoolToColorConverter}}" />
+            </StackLayout>
+
+            <!--  Contact Information Section  -->
+            <Label Margin="0,15,0,5"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Text="Contact Information"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <!--  Phone Number  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       Keyboard="Telephone"
+                       Placeholder="Phone Number (e.g., 08012345678) *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding PhoneNumber}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Email Address  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       Keyboard="Email"
+                       Placeholder="Email Address *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding EmailAddress}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Emergency Contact  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       Keyboard="Telephone"
+                       Placeholder="Emergency Contact (Optional)"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding EmergencyContact}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Vehicle and License Section  -->
+            <Label Margin="0,15,0,5"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Text="Vehicle and License Information"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <!--  National ID or License  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       Placeholder="National ID or License Number *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding NationalIdOrLicense}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Vehicle ID  -->
+            <StackLayout>
+                <Frame Padding="0"
+                       BackgroundColor="{AppThemeBinding Light=White,
+                                                         Dark=#2D2D30}"
+                       BorderColor="{AppThemeBinding Light=LightGray,
+                                                     Dark=Gray}"
+                       CornerRadius="8">
+                    <Entry BackgroundColor="Transparent"
+                           Placeholder="Vehicle ID (e.g., ABC-123-XY) *"
+                           PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                              Dark=LightGray}"
+                           Text="{Binding AssignedKekeId}"
+                           TextColor="{AppThemeBinding Light=Black,
+                                                       Dark=White}" />
+                </Frame>
+
+                <Label Margin="10,2,0,0"
+                       FontSize="12"
+                       IsVisible="{Binding KekeIdValidationMessage, Converter={StaticResource StringToBoolConverter}}"
+                       Text="{Binding KekeIdValidationMessage}"
+                       TextColor="{Binding IsKekeIdValid, Converter={StaticResource BoolToColorConverter}}" />
+            </StackLayout>
+
+            <!--  License Expiry Date  -->
+            <StackLayout>
+                <Label Margin="0,0,0,5"
+                       FontSize="14"
+                       Text="License Expiry Date"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+                <Frame Padding="10"
+                       BackgroundColor="{AppThemeBinding Light=White,
+                                                         Dark=#2D2D30}"
+                       BorderColor="{AppThemeBinding Light=LightGray,
+                                                     Dark=Gray}"
+                       CornerRadius="8">
+                    <DatePicker BackgroundColor="Transparent" Date="{Binding LicenseExpiryDate}" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                </Frame>
+            </StackLayout>
+
+            <!--  Years of Experience  -->
+            <StackLayout>
+                <Label Margin="0,0,0,5"
+                       FontSize="14"
+                       Text="Years of Experience (Optional)"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+                <Frame Padding="0"
+                       BackgroundColor="{AppThemeBinding Light=White,
+                                                         Dark=#2D2D30}"
+                       BorderColor="{AppThemeBinding Light=LightGray,
+                                                     Dark=Gray}"
+                       CornerRadius="8">
+                    <Entry BackgroundColor="Transparent"
+                           Keyboard="Numeric"
+                           Placeholder="Years of experience"
+                           PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                              Dark=LightGray}"
+                           Text="{Binding YearsOfExperience}"
+                           TextColor="{AppThemeBinding Light=Black,
+                                                       Dark=White}" />
+                </Frame>
+            </StackLayout>
+
+            <!--  Security Information  -->
+            <Label Margin="0,15,0,5"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Text="Security Information"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <!--  Password  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       IsPassword="True"
+                       Placeholder="Password (minimum 8 characters) *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding Password}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Confirm Password  -->
+            <Frame Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=White,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=LightGray,
+                                                 Dark=Gray}"
+                   CornerRadius="8">
+                <Entry BackgroundColor="Transparent"
+                       IsPassword="True"
+                       Placeholder="Confirm Password *"
+                       PlaceholderColor="{AppThemeBinding Light=Gray,
+                                                          Dark=LightGray}"
+                       Text="{Binding ConfirmPassword}"
+                       TextColor="{AppThemeBinding Light=Black,
+                                                   Dark=White}" />
+            </Frame>
+
+            <!--  Profile Photo Section  -->
+            <Label Margin="0,15,0,5"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Text="Driver Photo (Required)"
+                   TextColor="{AppThemeBinding Light=Black,
+                                               Dark=White}" />
+
+            <!--  Photo Selection  -->
+            <Frame Padding="15"
+                   BackgroundColor="{AppThemeBinding Light=#FFF3E0,
+                                                     Dark=#2D2D30}"
+                   BorderColor="{AppThemeBinding Light=Orange,
+                                                 Dark=DarkOrange}"
+                   CornerRadius="8">
+                <StackLayout Orientation="Horizontal" Spacing="15">
+                    <Frame Padding="0"
+                           BackgroundColor="{AppThemeBinding Light=LightGray,
+                                                             Dark=Gray}"
+                           CornerRadius="30"
+                           HeightRequest="60"
+                           WidthRequest="60">
+                        <Label FontSize="24"
+                               HorizontalOptions="Center"
+                               Text="{Binding HasProfilePhoto, Converter={StaticResource BoolToTextConverter}, ConverterParameter='✓|📷'}"
+                               TextColor="{Binding HasProfilePhoto, Converter={StaticResource BoolToColorConverter}}"
+                               VerticalOptions="Center" />
+                    </Frame>
+
+                    <StackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label FontAttributes="Bold"
+                               FontSize="16"
+                               Text="Driver Photo (Required)"
+                               TextColor="{AppThemeBinding Light=DarkOrange,
+                                                           Dark=Orange}" />
+                        <Label FontSize="12" Text="Official photo for identification" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                        <Button BackgroundColor="Transparent"
+                                Command="{Binding SelectProfilePhotoCommand}"
+                                FontSize="14"
+                                HorizontalOptions="Start"
+                                Text="Select Photo"
+                                TextColor="#FF9800" />
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!--  Important Notice  -->
+            <Frame Margin="0,10,0,0"
+                   Padding="15"
+                   BackgroundColor="{AppThemeBinding Light=#E3F2FD,
+                                                     Dark=#1565C0}"
+                   BorderColor="{AppThemeBinding Light=#2196F3,
+                                                 Dark=#1976D2}"
+                   CornerRadius="8">
+                <StackLayout>
+                    <Label FontAttributes="Bold"
+                           FontSize="16"
+                           Text="Important Notice"
+                           TextColor="{AppThemeBinding Light=#1976D2,
+                                                       Dark=White}" />
+                    <Label FontSize="12" Text="Your driver registration requires admin approval. You will be notified once reviewed by the University Transport Unit." TextColor="{AppThemeBinding Light=#1976D2, Dark=White}" />
+                </StackLayout>
+            </Frame>
+
+            <!--  Validation Errors  -->
+            <CollectionView BackgroundColor="Transparent" IsVisible="{Binding ShowValidationErrors}" ItemsSource="{Binding ValidationErrors}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <StackLayout Margin="0,2,0,0" Orientation="Horizontal">
+                            <Label FontSize="12" Text="•" TextColor="Red" />
+                            <Label FontSize="12" Text="{Binding .}" TextColor="Red" />
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!--  Error Message  -->
+            <Label FontSize="14"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+                   Text="{Binding ErrorMessage}"
+                   TextColor="Red" />
+
+            <!--  Success Message  -->
+            <Label FontSize="14"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}"
+                   Text="{Binding SuccessMessage}"
+                   TextColor="Green" />
+
+            <!--  Register Button  -->
+            <Button Margin="0,20,0,10"
+                    BackgroundColor="#FF9800"
+                    Command="{Binding RegisterDriverCommand}"
+                    CornerRadius="8"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    HeightRequest="50"
+                    Text="Submit Driver Application"
+                    TextColor="White">
+                <Button.Triggers>
+                    <DataTrigger Binding="{Binding IsLoading}" TargetType="Button" Value="True">
+                        <Setter Property="Text" Value="Processing Application..." />
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <!--  Back to Login link  -->
+            <StackLayout Margin="0,10,0,20" HorizontalOptions="Center" Orientation="Horizontal">
+                <Label Text="Already have an account?" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                <Label FontAttributes="Bold" Text="Sign In" TextColor="#FF9800">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding NavigateToLoginCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </StackLayout>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
+             x:Class="CampusSafeRide.MainPage"
+             x:DataType="viewmodels:MainPageViewModel"
+             Title="Campus Safe Ride">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30,0"
+            Spacing="25">
+            
+            <!-- App Logo -->
+            <Image
+                Source="dotnet_bot.png"
+                HeightRequest="120"
+                Aspect="AspectFit"
+                SemanticProperties.Description="Campus Safe Ride Logo" />
+
+            <!-- Welcome Message -->
+            <Label
+                Text="{Binding WelcomeMessage}"
+                Style="{StaticResource Headline}"
+                HorizontalOptions="Center"
+                SemanticProperties.HeadingLevel="Level1" />
+
+            <!-- User Info -->
+            <Frame BackgroundColor="{AppThemeBinding Light=LightGray, Dark=DarkGray}"
+                   Padding="20"
+                   CornerRadius="10"
+                   IsVisible="{Binding IsSignedIn}">
+                <StackLayout>
+                    <Label Text="Account Information"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="{Binding UserEmail}"
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           Margin="0,10,0,0" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Main Actions -->
+            <StackLayout Spacing="15" IsVisible="{Binding IsSignedIn}">
+                
+                <Button Text="Request a Ride"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="50"
+                        FontSize="16"
+                        FontAttributes="Bold" />
+                
+                <Button Text="View Ride History"
+                        BackgroundColor="Transparent"
+                        TextColor="#512BD4"
+                        BorderColor="#512BD4"
+                        BorderWidth="1"
+                        CornerRadius="8"
+                        HeightRequest="50"
+                        FontSize="16" />
+                
+                <Button Text="Emergency Contact"
+                        BackgroundColor="#FF6B6B"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="50"
+                        FontSize="16"
+                        FontAttributes="Bold" />
+
+            </StackLayout>
+
+            <!-- Account Actions -->
+            <StackLayout Spacing="10" Margin="0,20,0,0">
+                
+                <Button Text="Refresh User Info"
+                        Command="{Binding RefreshUserInfoCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                        FontSize="14"
+                        IsVisible="{Binding IsSignedIn}" />
+                
+                <Button Text="Sign Out"
+                        Command="{Binding SignOutCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="Red"
+                        FontSize="16"
+                        IsVisible="{Binding IsSignedIn}" />
+                
+                <!-- Sign In Prompt for unauthenticated users -->
+                <StackLayout IsVisible="{Binding IsSignedIn, Converter={StaticResource InvertedBoolConverter}}"
+                             Spacing="15">
+                    <Label Text="Please sign in to access Campus Safe Ride services"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                    <Button Text="Go to Sign In"
+                            BackgroundColor="#512BD4"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="50"
+                            FontSize="16"
+                            Clicked="OnSignInClicked" />
+                </StackLayout>
+                
+            </StackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
