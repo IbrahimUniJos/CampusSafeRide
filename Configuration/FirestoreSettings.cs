@@ -1,4 +1,7 @@
 using Google.Cloud.Firestore;
+using Google.Api.Gax.ResourceNames;
+using Google.Apis.Auth.OAuth2;
+using System.Text;
 
 namespace CampusSafeRide.Configuration;
 
@@ -16,6 +19,11 @@ public class FirestoreSettings
     /// Path to the service account key file (optional for local development)
     /// </summary>
     public string? ServiceAccountKeyPath { get; set; }
+
+    /// <summary>
+    /// Name of the credentials file in the app package (e.g., "google-services.json")
+    /// </summary>
+    public string? CredentialsFileName { get; set; }
 
     /// <summary>
     /// Collection names for different entities
@@ -69,10 +77,80 @@ public static class FirestoreConfiguration
         if (settings.UseEmulator)
         {
             Environment.SetEnvironmentVariable("FIRESTORE_EMULATOR_HOST", settings.EmulatorHost);
+            return firestoreDbBuilder.Build();
         }
 
-        // Use service account key if provided
-        if (!string.IsNullOrWhiteSpace(settings.ServiceAccountKeyPath) && File.Exists(settings.ServiceAccountKeyPath))
+        // Use embedded credentials file from app package
+        if (!string.IsNullOrWhiteSpace(settings.CredentialsFileName))
+        {
+            try
+            {
+                using var stream = FileSystem.OpenAppPackageFileAsync(settings.CredentialsFileName).GetAwaiter().GetResult();
+                using var reader = new StreamReader(stream);
+                var jsonCredentials = reader.ReadToEnd();
+                
+                if (!string.IsNullOrWhiteSpace(jsonCredentials))
+                {
+                    var credential = GoogleCredential.FromJson(jsonCredentials);
+                    firestoreDbBuilder.Credential = credential;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to load credentials from app package file '{settings.CredentialsFileName}': {ex.Message}", ex);
+            }
+        }
+        // Use service account key file if provided (fallback)
+        else if (!string.IsNullOrWhiteSpace(settings.ServiceAccountKeyPath) && File.Exists(settings.ServiceAccountKeyPath))
+        {
+            firestoreDbBuilder.CredentialsPath = settings.ServiceAccountKeyPath;
+        }
+
+        return firestoreDbBuilder.Build();
+    }
+
+    /// <summary>
+    /// Creates FirestoreDb instance using embedded credentials file
+    /// </summary>
+    public static async Task<FirestoreDb> CreateFirestoreDbAsync(FirestoreSettings settings)
+    {
+        if (string.IsNullOrWhiteSpace(settings.ProjectId))
+            throw new ArgumentException("ProjectId is required", nameof(settings));
+
+        var firestoreDbBuilder = new FirestoreDbBuilder
+        {
+            ProjectId = settings.ProjectId
+        };
+
+        // Use emulator for local development
+        if (settings.UseEmulator)
+        {
+            Environment.SetEnvironmentVariable("FIRESTORE_EMULATOR_HOST", settings.EmulatorHost);
+            return firestoreDbBuilder.Build();
+        }
+
+        // Use embedded credentials file from app package
+        if (!string.IsNullOrWhiteSpace(settings.CredentialsFileName))
+        {
+            try
+            {
+                using var stream = await FileSystem.OpenAppPackageFileAsync(settings.CredentialsFileName);
+                using var reader = new StreamReader(stream);
+                var jsonCredentials = await reader.ReadToEndAsync();
+                
+                if (!string.IsNullOrWhiteSpace(jsonCredentials))
+                {
+                    var credential = GoogleCredential.FromJson(jsonCredentials);
+                    firestoreDbBuilder.Credential = credential;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to load credentials from app package file '{settings.CredentialsFileName}': {ex.Message}", ex);
+            }
+        }
+        // Use service account key file if provided (fallback)
+        else if (!string.IsNullOrWhiteSpace(settings.ServiceAccountKeyPath) && File.Exists(settings.ServiceAccountKeyPath))
         {
             firestoreDbBuilder.CredentialsPath = settings.ServiceAccountKeyPath;
         }
@@ -88,7 +166,8 @@ public static class FirestoreConfiguration
         return new FirestoreSettings
         {
             ProjectId = "campus-safe-ride-dev", // Change this to your project ID
-            UseEmulator = true, // Set to false for production
+            UseEmulator = false, // Set to false for production
+            CredentialsFileName = "google-services.json", // Default credentials file name
             Collections = new CollectionNames()
         };
     }

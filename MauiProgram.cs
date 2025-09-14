@@ -39,8 +39,8 @@ namespace CampusSafeRide
             var firestoreSettings = new FirestoreSettings
             {
                 ProjectId = "campussaferideunijos", // Use the same project ID as Firebase
-                UseEmulator = true, // Set to true for local development
-                EmulatorHost = "localhost:8080", // Default emulator host
+                UseEmulator = false, // Set to false for production
+                CredentialsFileName = "google-services.json", // Embedded credentials file
                 Collections = new CollectionNames
                 {
                     Students = "students",

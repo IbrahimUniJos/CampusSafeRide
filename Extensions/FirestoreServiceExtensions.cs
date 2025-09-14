@@ -25,10 +25,39 @@ public static class FirestoreServiceExtensions
         services.AddSingleton(settings);
         services.AddSingleton(settings.Collections);
 
-        // Register FirestoreDb instance
+        // Register FirestoreDb instance with proper async initialization
         services.AddSingleton<FirestoreDb>(provider =>
         {
-            return FirestoreConfiguration.CreateFirestoreDb(settings);
+            // For emulator or when CredentialsFileName is not provided, use synchronous method
+            if (settings.UseEmulator || string.IsNullOrWhiteSpace(settings.CredentialsFileName))
+            {
+                return FirestoreConfiguration.CreateFirestoreDb(settings);
+            }
+
+            // For embedded credentials, use the synchronous version that calls async internally
+            try
+            {
+                using var stream = FileSystem.OpenAppPackageFileAsync(settings.CredentialsFileName).GetAwaiter().GetResult();
+                using var reader = new StreamReader(stream);
+                var jsonCredentials = reader.ReadToEnd();
+                
+                if (string.IsNullOrWhiteSpace(jsonCredentials))
+                {
+                    throw new InvalidOperationException($"Credentials file '{settings.CredentialsFileName}' is empty or invalid.");
+                }
+
+                var firestoreDbBuilder = new FirestoreDbBuilder
+                {
+                    ProjectId = settings.ProjectId,
+                    Credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromJson(jsonCredentials)
+                };
+
+                return firestoreDbBuilder.Build();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to initialize Firestore with embedded credentials from '{settings.CredentialsFileName}': {ex.Message}", ex);
+            }
         });
 
         // Register repository services with their specific collection names
