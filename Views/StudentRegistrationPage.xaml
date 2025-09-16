@@ -238,8 +238,8 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <StackLayout Margin="0,2,0,0" Orientation="Horizontal">
-                            <Label FontSize="12" Text="•" TextColor="Red" />
-                            <Label FontSize="12" Text="{Binding .}" TextColor="Red" />
+                            <Label FontSize="12" Text="{Binding ErrorMessage}" TextColor="Red" />
+                            <Label FontSize="12" Text="{Binding ValidationErrors}" TextColor="Red" />
                         </StackLayout>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

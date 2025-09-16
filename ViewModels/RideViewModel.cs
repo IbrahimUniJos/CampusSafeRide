@@ -11,7 +11,7 @@ public partial class RideViewModel : ObservableObject
 {
     private readonly IRideService _rideService;
     private readonly IActivityService _activityService;
-    private readonly IStudentAuthService _studentAuthService;
+    private readonly IStudentService _studentService;
     private readonly ILogger<RideViewModel> _logger;
 
     [ObservableProperty]
@@ -56,12 +56,12 @@ public partial class RideViewModel : ObservableObject
     public RideViewModel(
         IRideService rideService,
         IActivityService activityService,
-        IStudentAuthService studentAuthService,
+        IStudentService studentService,
         ILogger<RideViewModel> logger)
     {
         _rideService = rideService;
         _activityService = activityService;
-        _studentAuthService = studentAuthService;
+        _studentService = studentService;
         _logger = logger;
 
         LoadInitialData();
@@ -128,49 +128,12 @@ public partial class RideViewModel : ObservableObject
 
             _logger.LogInformation("QR code detected: {QRCode}", qrCodeData);
 
-            // Validate QR code
-            var scanResult = await _rideService.ScanDriverQRCodeAsync(qrCodeData);
-            if (!scanResult.IsSuccess)
-            {
-                ErrorMessage = scanResult.ErrorMessage;
-                CurrentStep = "QR scan failed";
-                ScanProgress = 0.0;
-                return;
-            }
-
-            CurrentStep = "Logging ride...";
-            ScanProgress = 0.9;
-
-            // Get current user ID (in real implementation, get from auth service)
-            var currentUserId = await GetCurrentUserIdAsync();
-            if (string.IsNullOrEmpty(currentUserId))
-            {
-                ErrorMessage = "User not authenticated. Please sign in again.";
-                return;
-            }
-
-            // Get location if available
-            var location = await GetCurrentLocationAsync();
-
-            // Log the ride
-            var rideRequest = new RideLogRequest
-            {
-                StudentId = currentUserId,
-                DriverId = scanResult.DriverId!,
-                VehicleId = scanResult.VehicleId!,
-                QrCodeData = qrCodeData,
-                StartLocation = StartLocation,
-                EndLocation = EndLocation,
-                Latitude = location?.Latitude,
-                Longitude = location?.Longitude,
-                Notes = RideNotes
-            };
-
-            var rideResult = await _rideService.LogRideAsync(rideRequest);
+            // Use the consolidated StudentService for QR code scanning and ride logging
+            var rideResult = await _studentService.ScanQRCodeAndLogRideAsync(qrCodeData);
             if (!rideResult.IsSuccess)
             {
                 ErrorMessage = string.Join(", ", rideResult.Errors);
-                CurrentStep = "Ride logging failed";
+                CurrentStep = "QR scan failed";
                 ScanProgress = 0.0;
                 return;
             }
@@ -227,7 +190,7 @@ public partial class RideViewModel : ObservableObject
             if (string.IsNullOrEmpty(currentUserId))
                 return;
 
-            var rides = await _rideService.GetStudentRideHistoryAsync(currentUserId);
+            var rides = await _studentService.GetStudentRideHistoryAsync(currentUserId);
             
             RideHistory.Clear();
             foreach (var ride in rides)
@@ -235,7 +198,7 @@ public partial class RideViewModel : ObservableObject
                 RideHistory.Add(ride);
             }
 
-            _logger.LogInformation("Loaded {Count} rides in history", rides.Count);
+            _logger.LogInformation("Loaded {Count} rides in history", rides.Count());
         }
         catch (Exception ex)
         {
@@ -290,10 +253,10 @@ public partial class RideViewModel : ObservableObject
             if (string.IsNullOrEmpty(currentUserId))
                 return;
 
-            var rides = await _rideService.GetRecentRidesAsync(currentUserId);
+            var rides = await _studentService.GetStudentRideHistoryAsync(currentUserId);
             
             RecentRides.Clear();
-            foreach (var ride in rides)
+            foreach (var ride in rides.Take(10)) // Get recent 10 rides
             {
                 RecentRides.Add(ride);
             }
@@ -312,7 +275,24 @@ public partial class RideViewModel : ObservableObject
             if (string.IsNullOrEmpty(currentUserId))
                 return;
 
-            RideStats = await _rideService.GetRideStatisticsAsync(currentUserId);
+            // For now, create basic statistics from the student's ride data
+            var studentWithRides = await _studentService.GetStudentWithRidesAsync(currentUserId);
+            if (studentWithRides != null)
+            {
+                RideStats = new RideStatistics
+                {
+                    TotalRides = (int)studentWithRides.TotalRides,
+                    RidesThisMonth = studentWithRides.RecentRides.Count(r => r.TimestampAsDateTime.Month == DateTime.Now.Month),
+                    RidesThisWeek = studentWithRides.RecentRides.Count(r => (DateTime.Now - r.TimestampAsDateTime).Days <= 7),
+                    FrequentDrivers = studentWithRides.RecentRides.GroupBy(r => r.DriverName)
+                        .OrderByDescending(g => g.Count())
+                        .Take(3)
+                        .Select(g => g.Key)
+                        .ToList(),
+                    LastRideDate = studentWithRides.RecentRides.FirstOrDefault()?.TimestampAsDateTime,
+                    IncidentReportsCount = 0 // TODO: Get from incident service
+                };
+            }
         }
         catch (Exception ex)
         {

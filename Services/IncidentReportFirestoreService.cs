@@ -29,8 +29,10 @@ public interface IIncidentReportFirestoreService : IFirestoreRepository<Incident
 /// </summary>
 public class IncidentReportFirestoreService : FirestoreRepository<IncidentReport>, IIncidentReportFirestoreService
 {
-    public IncidentReportFirestoreService(FirestoreDb firestoreDb, string collectionName) 
-        : base(firestoreDb, collectionName)
+    private const string CollectionName = "incident_reports";
+
+    public IncidentReportFirestoreService(FirestoreDb firestoreDb)
+        : base(firestoreDb, CollectionName)
     {
     }
 

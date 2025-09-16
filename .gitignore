@@ -361,3 +361,21 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Security - Secrets and Credentials
+# Google Cloud Service Account Credentials
+# Exposing this secret can allow someone to:
+# - Verify the identity of this Google Cloud Service Account Credentials secret
+# - Know which resources this secret can access
+# - Act on behalf of the secret's owner
+# - Push this secret to this repository without being blocked
+*.json
+service-account*.json
+*service-account*.json
+google-credentials*.json
+gcp-credentials*.json
+*-credentials.json
+credentials.json
+serviceAccountKey.json
+google-services.json
+Resources/Raw/google-services.json

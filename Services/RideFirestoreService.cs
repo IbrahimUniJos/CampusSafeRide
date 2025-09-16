@@ -26,8 +26,10 @@ public interface IRideFirestoreService : IFirestoreRepository<Ride>
 /// </summary>
 public class RideFirestoreService : FirestoreRepository<Ride>, IRideFirestoreService
 {
-    public RideFirestoreService(FirestoreDb firestoreDb, string collectionName) 
-        : base(firestoreDb, collectionName)
+    private const string CollectionName = "rides";
+
+    public RideFirestoreService(FirestoreDb firestoreDb)
+        : base(firestoreDb, CollectionName)
     {
     }
 

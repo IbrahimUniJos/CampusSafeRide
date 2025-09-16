@@ -4,45 +4,31 @@ namespace CampusSafeRide.Services;
 
 public interface IStudentService
 {
-    /// <summary>
-    /// Register a new student - REQ-STU-001
-    /// </summary>
-    Task<StudentRegistrationResult> RegisterStudentAsync(StudentRegistrationRequest request);
-    
-    /// <summary>
-    /// Get student profile by user ID
-    /// </summary>
-    Task<StudentProfile?> GetStudentProfileAsync(string userId);
-    
-    /// <summary>
-    /// Update student profile - REQ-STU-003 (excluding matriculation number)
-    /// </summary>
-    Task<bool> UpdateStudentProfileAsync(string userId, StudentProfile profile);
-    
-    /// <summary>
-    /// Validate matriculation number format and uniqueness
-    /// </summary>
+    // Registration & Profile
+    Task<StudentRegistrationResult> RegisterStudentAsync(StudentRegistrationRequest request); // REQ-STU-001
+    Task<StudentProfile?> GetStudentProfileAsync(string userId); // REQ-STU-003 (view)
+    Task<bool> UpdateStudentProfileAsync(string userId, StudentProfile profile); // REQ-STU-003 (update excluding matric #)
+
+    // Validation
     Task<ValidationResult> ValidateMatriculationNumberAsync(string matriculationNumber);
-    
-    /// <summary>
-    /// Validate email format and uniqueness
-    /// </summary>
     Task<ValidationResult> ValidateEmailAsync(string email);
-    
-    /// <summary>
-    /// Upload and store profile photo
-    /// </summary>
+
+    // Media
     Task<string?> UploadProfilePhotoAsync(string userId, string base64Image);
-    
-    /// <summary>
-    /// Scan QR code and log ride - REQ-STU-005, REQ-STU-006
-    /// </summary>
-    Task<RideLogResult> ScanQRCodeAndLogRideAsync(string qrCodeData);
-    
-    /// <summary>
-    /// Get student's ride history - REQ-STU-007
-    /// </summary>
-    Task<IEnumerable<Ride>> GetStudentRideHistoryAsync(string userId);
+
+    // Ride operations
+    Task<RideLogResult> ScanQRCodeAndLogRideAsync(string qrCodeData); // REQ-STU-005/006
+    Task<IEnumerable<Ride>> GetStudentRideHistoryAsync(string userId); // REQ-STU-007
+    Task<StudentWithRidesDto?> GetStudentWithRidesAsync(string studentId);
+
+    // Authentication (merged from former StudentAuthService) - REQ-STU-002 / REQ-STU-004
+    Task<AuthResult?> AuthenticateStudentAsync(string matriculationNumber, string password);
+    Task<bool> ChangePasswordAsync(string studentId, string currentPassword, string newPassword); // REQ-STU-004
+
+    // Password reset (token workflow)
+    Task<bool> RequestPasswordResetAsync(string matriculationNumber);
+    Task<bool> VerifyResetTokenAsync(string matriculationNumber, string token);
+    Task<bool> CompletePasswordResetAsync(string matriculationNumber, string token, string newPassword);
 }
 
 public class StudentRegistrationResult
@@ -57,4 +43,11 @@ public class ValidationResult
 {
     public bool IsValid { get; set; }
     public string ErrorMessage { get; set; } = string.Empty;
+}
+
+public class StudentWithRidesDto
+{
+    public StudentProfile Student { get; set; } = new();
+    public long TotalRides { get; set; }
+    public IEnumerable<Ride> RecentRides { get; set; } = new List<Ride>();
 }

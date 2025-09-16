@@ -14,7 +14,7 @@ namespace CampusSafeRide.ViewModels;
 public partial class QRCodeGeneratorViewModel : ObservableObject
 {
     private readonly IQRCodeService _qrCodeService;
-    private readonly IDriverFirestoreService _driverService;
+    private readonly IDriverService _driverService;
     private readonly IAuthenticationService _authService;
     private readonly ILogger<QRCodeGeneratorViewModel> _logger;
 
@@ -58,7 +58,7 @@ public partial class QRCodeGeneratorViewModel : ObservableObject
 
     public QRCodeGeneratorViewModel(
         IQRCodeService qrCodeService,
-        IDriverFirestoreService driverService,
+        IDriverService driverService,
         IAuthenticationService authService,
         ILogger<QRCodeGeneratorViewModel> logger)
     {
@@ -88,7 +88,7 @@ public partial class QRCodeGeneratorViewModel : ObservableObject
                 return;
             }
 
-            var driver = await _driverService.GetByIdAsync(currentUserId);
+            var driver = await _driverService.GetDriverProfileAsync(currentUserId);
             if (driver == null)
             {
                 ErrorMessage = "Driver profile not found";
@@ -101,8 +101,8 @@ public partial class QRCodeGeneratorViewModel : ObservableObject
                 return;
             }
 
-            // Generate QR code
-            var result = await _qrCodeService.GenerateDriverQRCodeAsync(driver.DriverId, driver.AssignedKekeId);
+            // Generate QR code using the consolidated DriverService
+            var result = await _driverService.GenerateQRCodeAsync(driver.DriverId);
             
             if (!result.IsSuccess)
             {

@@ -1,10 +1,13 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using CampusSafeRide.Configuration;
+using CampusSafeRide.Extensions;
 using CampusSafeRide.Services;
 using CampusSafeRide.Services.Interfaces;
 using CampusSafeRide.ViewModels;
 using CampusSafeRide.Views;
-using CampusSafeRide.Configuration;
-using CampusSafeRide.Extensions;
+using Google.Api;
+using Google.Apis.Auth.OAuth2;
+using Google.Cloud.Firestore;
+using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
 
 
@@ -24,62 +27,64 @@ namespace CampusSafeRide
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            // Configure Firebase settings
-            builder.Services.Configure<FirebaseConfiguration>(config =>
+
+
+
+            //builder.Services.AddFirestoreDb(service =>
+            //{
+            //    var filestream = FileSystem.OpenAppPackageFileAsync("firebase-adminsdk.json").GetAwaiter().GetResult();
+            //    var reader = new StreamReader(filestream);
+            //    var jsonCredentials = reader.ReadToEnd();
+
+            //    service.ProjectId = "campussaferideunijos";
+            //    service.JsonCredentials = jsonCredentials;
+            //});
+
+            // Register FirestoreDb singleton using bundled service account credentials.
+            builder.Services.AddSingleton(provider =>
             {
-                config.ApiKey = "AIzaSyCZV7KF8QhXEBxKFz3Jo7PfYHrraRM-pT8"; // Replace with your actual Firebase API key
-                config.ProjectId = "campussaferideunijos";
-                config.AuthDomain = "campussaferideunijos.firebaseapp.com";
-                config.StorageBucket = "campussaferideunijos.appspot.com";
-                config.MessagingSenderId = "123456789012";
-                config.AppId = "1:123456789012:web:abcdefghijklmnop";
+                using var stream = FileSystem.OpenAppPackageFileAsync("firebase-adminsdk.json").GetAwaiter().GetResult();
+                var credential = GoogleCredential.FromStream(stream);
+                return new FirestoreDbBuilder
+                {
+                    ProjectId = "campussaferide-c53ad",
+                    Credential = credential
+                }.Build();
             });
 
-            // Configure Firestore settings
-            var firestoreSettings = new FirestoreSettings
-            {
-                ProjectId = "campussaferideunijos", // Use the same project ID as Firebase
-                UseEmulator = false, // Set to false for production
-                CredentialsFileName = "google-services.json", // Embedded credentials file
-                Collections = new CollectionNames
-                {
-                    Students = "students",
-                    Drivers = "drivers", 
-                    Rides = "rides",
-                    IncidentReports = "incident_reports",
-                    UserActivities = "user_activities"
-                }
-            };
+    
 
-            // Add Firestore services
-            builder.Services.AddFirestoreServices(firestoreSettings);
 
-            // Register HttpClient
-            builder.Services.AddHttpClient<FirebaseAuthenticationService>();
+
+
+        // Register HttpClient
+        builder.Services.AddHttpClient<AuthenticationService>();
             builder.Services.AddHttpClient<StudentService>();
             builder.Services.AddHttpClient<DriverService>();
             builder.Services.AddHttpClient<RideService>();
             builder.Services.AddHttpClient<IncidentReportService>();
 
+            builder.Services.AddTransient<IRideFirestoreService, RideFirestoreService>();
+            builder.Services.AddTransient<IIncidentReportFirestoreService, IncidentReportFirestoreService>();
+
             // Register core services
-            builder.Services.AddSingleton<IAuthenticationService, FirebaseAuthenticationService>();
-            builder.Services.AddSingleton<IActivityService, ActivityService>();
+            builder.Services.AddTransient<IAuthenticationService, AuthenticationService>();
+            builder.Services.AddTransient<IActivityService, ActivityService>();
 
             // Register QR code service
-            builder.Services.AddScoped<IQRCodeService, QRCodeService>();
+            builder.Services.AddTransient<IQRCodeService, QRCodeService>();
 
             // Register student services
-            builder.Services.AddSingleton<IStudentService, StudentService>();
-            builder.Services.AddSingleton<IStudentAuthService, StudentAuthService>();
-            builder.Services.AddSingleton<IRideService, RideService>();
-            builder.Services.AddSingleton<IIncidentReportService, IncidentReportService>();
+            builder.Services.AddTransient<IStudentService, StudentService>();
+            builder.Services.AddTransient<IRideService, RideService>();
+            builder.Services.AddTransient<IIncidentReportService, IncidentReportService>();
 
             // Register driver services
-            builder.Services.AddSingleton<IDriverService, DriverService>();
+            builder.Services.AddTransient<IDriverService, DriverService>();
             
             // Register ViewModels
-            builder.Services.AddSingleton<AuthenticationViewModel>();
-            builder.Services.AddSingleton<MainPageViewModel>();
+            builder.Services.AddTransient<AuthenticationViewModel>();
+            builder.Services.AddTransient<MainPageViewModel>();
             
             // Registration ViewModels (Transient for fresh state)
             builder.Services.AddTransient<StudentRegistrationViewModel>();

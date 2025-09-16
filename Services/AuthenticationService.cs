@@ -6,18 +6,18 @@ using CampusSafeRide.Configuration;
 
 namespace CampusSafeRide.Services;
 
-public class FirebaseAuthenticationService : IAuthenticationService
+public class AuthenticationService : IAuthenticationService
 {
     private readonly HttpClient _httpClient;
-    private readonly ILogger<FirebaseAuthenticationService> _logger;
+    private readonly ILogger<AuthenticationService> _logger;
     private readonly FirebaseConfiguration _config;
     private AuthResult? _currentUser;
 
     public event EventHandler<AuthenticationStateChangedEventArgs>? AuthenticationStateChanged;
 
-    public FirebaseAuthenticationService(
+    public AuthenticationService(
         HttpClient httpClient,
-        ILogger<FirebaseAuthenticationService> logger,
+        ILogger<AuthenticationService> logger,
         IOptions<FirebaseConfiguration> config)
     {
         _httpClient = httpClient;

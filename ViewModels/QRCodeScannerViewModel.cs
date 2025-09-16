@@ -17,7 +17,7 @@ public partial class QRCodeScannerViewModel : ObservableObject
 {
     private readonly IQRCodeService _qrCodeService;
     private readonly IRideFirestoreService _rideService;
-    private readonly IStudentFirestoreService _studentService;
+    private readonly IStudentService _studentService;
     private readonly IAuthenticationService _authService;
     private readonly ILogger<QRCodeScannerViewModel> _logger;
 
@@ -53,7 +53,7 @@ public partial class QRCodeScannerViewModel : ObservableObject
     public QRCodeScannerViewModel(
         IQRCodeService qrCodeService,
         IRideFirestoreService rideService,
-        IStudentFirestoreService studentService,
+        IStudentService studentService,
         IAuthenticationService authService,
         ILogger<QRCodeScannerViewModel> logger)
     {
@@ -144,7 +144,7 @@ public partial class QRCodeScannerViewModel : ObservableObject
                 return;
             }
 
-            var student = await _studentService.GetByIdAsync(currentUserId);
+            var student = await _studentService.GetStudentProfileAsync(currentUserId);
             if (student == null)
             {
                 ErrorMessage = "Student profile not found";

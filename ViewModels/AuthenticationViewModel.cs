@@ -8,7 +8,7 @@ namespace CampusSafeRide.ViewModels;
 public partial class AuthenticationViewModel : ObservableObject
 {
     private readonly IAuthenticationService _authService;
-    private readonly IStudentAuthService _studentAuthService;
+    private readonly IStudentService _studentService;
     private readonly IActivityService _activityService;
     private readonly ILogger<AuthenticationViewModel> _logger;
 
@@ -38,12 +38,12 @@ public partial class AuthenticationViewModel : ObservableObject
 
     public AuthenticationViewModel(
         IAuthenticationService authService, 
-        IStudentAuthService studentAuthService,
+        IStudentService studentService,
         IActivityService activityService,
         ILogger<AuthenticationViewModel> logger)
     {
         _authService = authService;
-        _studentAuthService = studentAuthService;
+        _studentService = studentService;
         _activityService = activityService;
         _logger = logger;
         
@@ -76,7 +76,7 @@ public partial class AuthenticationViewModel : ObservableObject
                 await _activityService.LogActivityAsync("StudentLoginAttempt", 
                     $"Student login attempt with matriculation number: {MatriculationNumber}");
 
-                result = await _studentAuthService.AuthenticateStudentAsync(MatriculationNumber, Password);
+                result = await _studentService.AuthenticateStudentAsync(MatriculationNumber, Password);
                 if (result != null)
                 {
                     _logger.LogInformation("Student signed in successfully with matriculation number: {MatricNumber}", MatriculationNumber);
@@ -238,7 +238,7 @@ public partial class AuthenticationViewModel : ObservableObject
                 }
 
                 IsLoading = true;
-                var success = await _studentAuthService.RequestPasswordResetAsync(MatriculationNumber);
+                var success = await _studentService.RequestPasswordResetAsync(MatriculationNumber);
                 
                 if (success)
                 {

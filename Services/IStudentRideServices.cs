@@ -80,37 +80,6 @@ public interface IIncidentReportService
 }
 
 /// <summary>
-/// Student authentication service - REQ-STU-002
-/// </summary>
-public interface IStudentAuthService
-{
-    /// <summary>
-    /// Authenticate student using matriculation number and password - REQ-STU-002
-    /// </summary>
-    Task<AuthResult?> AuthenticateStudentAsync(string matriculationNumber, string password);
-    
-    /// <summary>
-    /// Change student password - REQ-STU-004
-    /// </summary>
-    Task<bool> ChangePasswordAsync(string studentId, string currentPassword, string newPassword);
-    
-    /// <summary>
-    /// Reset password using matriculation number
-    /// </summary>
-    Task<bool> RequestPasswordResetAsync(string matriculationNumber);
-    
-    /// <summary>
-    /// Verify password reset token
-    /// </summary>
-    Task<bool> VerifyResetTokenAsync(string matriculationNumber, string token);
-    
-    /// <summary>
-    /// Complete password reset
-    /// </summary>
-    Task<bool> CompletePasswordResetAsync(string matriculationNumber, string token, string newPassword);
-}
-
-/// <summary>
 /// Ride statistics model
 /// </summary>
 public class RideStatistics

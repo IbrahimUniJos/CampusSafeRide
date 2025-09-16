@@ -1,6 +1,7 @@
 using CampusSafeRide.Models;
 using CampusSafeRide.Services;
 using Microsoft.Extensions.Logging;
+using Google.Cloud.Firestore;
 
 namespace CampusSafeRide.Services;
 
@@ -11,19 +12,18 @@ namespace CampusSafeRide.Services;
 public class RideManagementFirestoreService
 {
     private readonly IRideFirestoreService _rideFirestoreService;
-    private readonly IStudentFirestoreService _studentFirestoreService;
-    private readonly IDriverFirestoreService _driverFirestoreService;
+    private readonly FirestoreDb _firestoreDb;
     private readonly ILogger<RideManagementFirestoreService> _logger;
+    private const string STUDENTS_COLLECTION = "students";
+    private const string DRIVERS_COLLECTION = "drivers";
 
     public RideManagementFirestoreService(
         IRideFirestoreService rideFirestoreService,
-        IStudentFirestoreService studentFirestoreService,
-        IDriverFirestoreService driverFirestoreService,
+        FirestoreDb firestoreDb,
         ILogger<RideManagementFirestoreService> logger)
     {
         _rideFirestoreService = rideFirestoreService;
-        _studentFirestoreService = studentFirestoreService;
-        _driverFirestoreService = driverFirestoreService;
+        _firestoreDb = firestoreDb;
         _logger = logger;
     }
 
@@ -44,9 +44,9 @@ public class RideManagementFirestoreService
                 return result;
             }
 
-            // Get student and driver information
-            var student = await _studentFirestoreService.GetByIdAsync(request.StudentId);
-            var driver = await _driverFirestoreService.GetByIdAsync(request.DriverId);
+            // Get student and driver information using direct Firestore queries
+            var student = await GetStudentByIdAsync(request.StudentId);
+            var driver = await GetDriverByIdAsync(request.DriverId);
 
             if (student == null)
             {
@@ -105,7 +105,7 @@ public class RideManagementFirestoreService
     {
         try
         {
-            var student = await _studentFirestoreService.GetByIdAsync(studentId);
+            var student = await GetStudentByIdAsync(studentId);
             if (student == null)
             {
                 return new StudentRideHistoryDto
@@ -206,8 +206,8 @@ public class RideManagementFirestoreService
                 }
 
                 // Get related entities
-                var student = await _studentFirestoreService.GetByIdAsync(request.Request.StudentId);
-                var driver = await _driverFirestoreService.GetByIdAsync(request.Request.DriverId);
+                var student = await GetStudentByIdAsync(request.Request.StudentId);
+                var driver = await GetDriverByIdAsync(request.Request.DriverId);
 
                 if (student == null || driver == null)
                 {
@@ -262,6 +262,46 @@ public class RideManagementFirestoreService
         return result;
     }
 
+    private async Task<StudentProfile?> GetStudentByIdAsync(string studentId)
+    {
+        try
+        {
+            var docRef = _firestoreDb.Collection(STUDENTS_COLLECTION).Document(studentId);
+            var snapshot = await docRef.GetSnapshotAsync();
+            
+            if (snapshot.Exists)
+            {
+                return snapshot.ConvertTo<StudentProfile>();
+            }
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching student by ID: {StudentId}", studentId);
+            return null;
+        }
+    }
+
+    private async Task<DriverProfile?> GetDriverByIdAsync(string driverId)
+    {
+        try
+        {
+            var docRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document(driverId);
+            var snapshot = await docRef.GetSnapshotAsync();
+            
+            if (snapshot.Exists)
+            {
+                return snapshot.ConvertTo<DriverProfile>();
+            }
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching driver by ID: {DriverId}", driverId);
+            return null;
+        }
+    }
+
     private async Task<List<string>> ValidateRideLogRequestAsync(RideLogRequest request)
     {
         var errors = new List<string>();
@@ -278,7 +318,7 @@ public class RideManagementFirestoreService
         // Validate that driver is active
         if (!string.IsNullOrWhiteSpace(request.DriverId))
         {
-            var driver = await _driverFirestoreService.GetByIdAsync(request.DriverId);
+            var driver = await GetDriverByIdAsync(request.DriverId);
             if (driver?.Status != DriverAccountStatus.Active)
             {
                 errors.Add("Driver is not active");

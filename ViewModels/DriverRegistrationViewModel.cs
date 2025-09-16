@@ -283,7 +283,7 @@ public partial class DriverRegistrationViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error selecting driver photo");
-            await Application.Current!.MainPage!.DisplayAlert("Error", "Failed to select photo. Please try again.", "OK");
+            await Shell.Current.DisplayAlert("Error", "Failed to select photo. Please try again.", "OK");
         }
     }
 
