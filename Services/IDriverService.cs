@@ -1,5 +1,6 @@
 using CampusSafeRide.Models;
 using CampusSafeRide.Services.Interfaces;
+using QRCodeGenerationResult = CampusSafeRide.Services.Interfaces.QRCodeGenerationResult;
 
 namespace CampusSafeRide.Services;
 

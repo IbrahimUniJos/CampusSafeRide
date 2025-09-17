@@ -1,4 +1,5 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CampusSafeRide.Models;
@@ -7,46 +8,79 @@ using Microsoft.Extensions.Logging;
 
 namespace CampusSafeRide.ViewModels;
 
-public partial class DriverRegistrationViewModel : ObservableObject
+public partial class DriverRegistrationViewModel : ObservableValidator
 {
     private readonly IDriverService _driverService;
     private readonly IActivityService _activityService;
     private readonly ILogger<DriverRegistrationViewModel> _logger;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Full name is required")]
+    [MinLength(2, ErrorMessage = "Full name must be at least 2 characters")]
+    [MaxLength(100, ErrorMessage = "Full name cannot exceed 100 characters")]
+    [NotifyDataErrorInfo]
     private string fullName = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Driver ID is required")]
+    [RegularExpression(@"^(UNIJOS-)?DRV-?\d{3,6}$", ErrorMessage = "Invalid driver ID format. Expected format: DRV001 or UNIJOS-DRV-001")]
+    [NotifyDataErrorInfo]
     private string driverId = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Phone number is required")]
+    [RegularExpression(@"^(\+234|0)[789]\d{9}$", ErrorMessage = "Please enter a valid Nigerian phone number")]
+    [NotifyDataErrorInfo]
     private string phoneNumber = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Email address is required")]
+    [EmailAddress(ErrorMessage = "Please enter a valid email address")]
+    //[RegularExpression(@"^[a-zA-Z0-9]+@(unijos\.edu\.ng|staff\.unijos\.edu\.ng)$", 
+    //    ErrorMessage = "Please enter a valid University of Jos email address")]
+    [NotifyDataErrorInfo]
     private string emailAddress = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "National ID or Driver's License is required")]
+    [MinLength(8, ErrorMessage = "ID number must be at least 8 characters")]
+    [NotifyDataErrorInfo]
     private string nationalIdOrLicense = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Assigned Keke ID is required")]
+    [RegularExpression(@"^[A-Z]{2,3}-?\d{3,4}-?[A-Z]{1,2}$", ErrorMessage = "Invalid vehicle ID format. Expected format: ABC-123-XY")]
+    [NotifyDataErrorInfo]
     private string assignedKekeId = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Password is required")]
+    [MinLength(8, ErrorMessage = "Password must be at least 8 characters long")]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$", 
+        ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number")]
+    [NotifyDataErrorInfo]
     private string password = string.Empty;
 
     [ObservableProperty]
+    [Required(ErrorMessage = "Please confirm your password")]
+    [NotifyDataErrorInfo]
     private string confirmPassword = string.Empty;
 
     [ObservableProperty]
+    //[Required(ErrorMessage = "Profile photo is required for drivers")]
+    //[NotifyDataErrorInfo]
     private string profilePhotoBase64 = string.Empty;
 
     [ObservableProperty]
+    [Phone(ErrorMessage = "Please enter a valid phone number")]
     private string? emergencyContact;
 
     [ObservableProperty]
+    [FutureDate(ErrorMessage = "License expiry date must be in the future")]
     private DateTime? licenseExpiryDate;
 
     [ObservableProperty]
+    [Range(0, 50, ErrorMessage = "Years of experience must be between 0 and 50")]
     private int? yearsOfExperience;
 
     [ObservableProperty]
@@ -82,7 +116,7 @@ public partial class DriverRegistrationViewModel : ObservableObject
     [ObservableProperty]
     private string currentStep = "Personal Information";
 
-    public ObservableCollection<string> ValidationErrors { get; } = new();
+    public ObservableCollection<string> ValidationErrors { get; } = [];
 
     public DriverRegistrationViewModel(
         IDriverService driverService, 
@@ -103,11 +137,25 @@ public partial class DriverRegistrationViewModel : ObservableObject
         CurrentStep = "Validating Information";
         RegistrationProgress = 0.1;
 
-        if (!await ValidateFormAsync())
+        // Validate all properties using ObservableValidator
+        ValidateAllProperties();
+
+        if (HasErrors || !ValidatePasswordConfirmation())
         {
-            ShowValidationErrors = true;
             CurrentStep = "Please fix validation errors";
             RegistrationProgress = 0.0;
+            ShowValidationErrors = true;
+            PopulateValidationErrorsCollection();
+            return;
+        }
+
+        // Additional async validations
+        if (!await ValidateDriverIdAvailabilityAsync() || !await ValidateKekeIdAvailabilityAsync())
+        {
+            CurrentStep = "Please fix validation errors";
+            RegistrationProgress = 0.0;
+            ShowValidationErrors = true;
+            PopulateValidationErrorsCollection();
             return;
         }
 
@@ -176,16 +224,17 @@ public partial class DriverRegistrationViewModel : ObservableObject
             }
             else
             {
+                ErrorMessage = "Registration failed. Please check the errors below.";
+                RegistrationProgress = 0.0;
+                CurrentStep = "Registration Failed";
+                ShowValidationErrors = true;
+                
+                // Add server validation errors to the collection
                 ValidationErrors.Clear();
                 foreach (var error in result.Errors)
                 {
                     ValidationErrors.Add(error);
                 }
-                
-                ErrorMessage = "Registration failed. Please check the errors below.";
-                ShowValidationErrors = true;
-                RegistrationProgress = 0.0;
-                CurrentStep = "Registration Failed";
                 
                 await _activityService.LogActivityAsync("DriverRegistrationFailed", 
                     $"Driver registration failed for ID: {DriverId} - Errors: {string.Join(", ", result.Errors)}");
@@ -224,7 +273,7 @@ public partial class DriverRegistrationViewModel : ObservableObject
         {
             var result = await _driverService.ValidateDriverIdAsync(DriverId);
             IsDriverIdValid = result.IsValid;
-            DriverIdValidationMessage = result.IsValid ? "? Valid" : result.ErrorMessage;
+            DriverIdValidationMessage = result.IsValid ? "✓ Valid" : result.ErrorMessage;
         }
         catch (Exception ex)
         {
@@ -248,7 +297,7 @@ public partial class DriverRegistrationViewModel : ObservableObject
         {
             var result = await _driverService.ValidateKekeIdAsync(AssignedKekeId);
             IsKekeIdValid = result.IsValid;
-            KekeIdValidationMessage = result.IsValid ? "? Available" : result.ErrorMessage;
+            KekeIdValidationMessage = result.IsValid ? "✓ Available" : result.ErrorMessage;
         }
         catch (Exception ex)
         {
@@ -270,9 +319,10 @@ public partial class DriverRegistrationViewModel : ObservableObject
 
             if (result != null)
             {
-                var stream = await result.OpenReadAsync();
-                var bytes = new byte[stream.Length];
-                await stream.ReadAsync(bytes, 0, (int)stream.Length);
+                using var stream = await result.OpenReadAsync();
+                using var memoryStream = new MemoryStream();
+                await stream.CopyToAsync(memoryStream);
+                var bytes = memoryStream.ToArray();
                 ProfilePhotoBase64 = Convert.ToBase64String(bytes);
                 HasProfilePhoto = true;
                 
@@ -293,66 +343,73 @@ public partial class DriverRegistrationViewModel : ObservableObject
         await Shell.Current.GoToAsync("//login");
     }
 
-    private async Task<bool> ValidateFormAsync()
+    private bool ValidatePasswordConfirmation()
     {
-        ValidationErrors.Clear();
-
-        // Required field validations
-        if (string.IsNullOrWhiteSpace(FullName))
-            ValidationErrors.Add("Full name is required");
-
-        if (string.IsNullOrWhiteSpace(DriverId))
-            ValidationErrors.Add("Driver ID is required");
-
-        if (string.IsNullOrWhiteSpace(PhoneNumber))
-            ValidationErrors.Add("Phone number is required");
-
-        if (string.IsNullOrWhiteSpace(EmailAddress))
-            ValidationErrors.Add("Email address is required");
-
-        if (string.IsNullOrWhiteSpace(NationalIdOrLicense))
-            ValidationErrors.Add("National ID or Driver's License is required");
-
-        if (string.IsNullOrWhiteSpace(AssignedKekeId))
-            ValidationErrors.Add("Assigned Keke ID is required");
-
-        if (string.IsNullOrWhiteSpace(Password))
-            ValidationErrors.Add("Password is required");
-
-        if (string.IsNullOrWhiteSpace(ProfilePhotoBase64))
-            ValidationErrors.Add("Profile photo is required for drivers");
-
         if (Password != ConfirmPassword)
-            ValidationErrors.Add("Passwords do not match");
+        {
+            // Since we can't directly add custom errors to ObservableValidator,
+            // we'll handle this validation separately
+            return false;
+        }
+        
+        return true;
+    }
 
-        if (Password.Length < 8)
-            ValidationErrors.Add("Password must be at least 8 characters long");
-
-        // License expiry validation
-        if (LicenseExpiryDate.HasValue && LicenseExpiryDate.Value <= DateTime.Now)
-            ValidationErrors.Add("Driver's license must be valid for at least the next month");
-
-        // Experience validation
-        if (YearsOfExperience.HasValue && YearsOfExperience.Value < 0)
-            ValidationErrors.Add("Years of experience cannot be negative");
-
-        // Validate driver ID format and availability
-        if (!IsDriverIdValid && !string.IsNullOrWhiteSpace(DriverId))
+    private async Task<bool> ValidateDriverIdAvailabilityAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(DriverId))
         {
             await ValidateDriverId();
-            if (!IsDriverIdValid)
-                ValidationErrors.Add(DriverIdValidationMessage);
+            return IsDriverIdValid;
         }
+        return true;
+    }
 
-        // Validate keke ID format and availability
-        if (!IsKekeIdValid && !string.IsNullOrWhiteSpace(AssignedKekeId))
+    private async Task<bool> ValidateKekeIdAvailabilityAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(AssignedKekeId))
         {
             await ValidateKekeId();
-            if (!IsKekeIdValid)
-                ValidationErrors.Add(KekeIdValidationMessage);
+            return IsKekeIdValid;
+        }
+        return true;
+    }
+
+    private void PopulateValidationErrorsCollection()
+    {
+        ValidationErrors.Clear();
+        
+        // Get all validation errors from the ObservableValidator
+        foreach (var property in GetType().GetProperties())
+        {
+            var errors = GetErrors(property.Name);
+            if (errors != null)
+            {
+                foreach (var error in errors.Cast<System.ComponentModel.DataAnnotations.ValidationResult>())
+                {
+                    if (error.ErrorMessage != null)
+                    {
+                        ValidationErrors.Add(error.ErrorMessage);
+                    }
+                }
+            }
         }
 
-        return ValidationErrors.Count == 0;
+        // Add custom validation errors
+        if (Password != ConfirmPassword)
+        {
+            ValidationErrors.Add("Passwords do not match");
+        }
+
+        if (!IsDriverIdValid && !string.IsNullOrWhiteSpace(DriverId))
+        {
+            ValidationErrors.Add(DriverIdValidationMessage);
+        }
+
+        if (!IsKekeIdValid && !string.IsNullOrWhiteSpace(AssignedKekeId))
+        {
+            ValidationErrors.Add(KekeIdValidationMessage);
+        }
     }
 
     partial void OnDriverIdChanged(string value)
@@ -381,8 +438,47 @@ public partial class DriverRegistrationViewModel : ObservableObject
         }
     }
 
+    partial void OnConfirmPasswordChanged(string value)
+    {
+        // Clear validation errors collection when password confirmation changes
+        if (ValidationErrors.Contains("Passwords do not match"))
+        {
+            ValidationErrors.Remove("Passwords do not match");
+        }
+    }
+
+    partial void OnPasswordChanged(string value)
+    {
+        // Clear validation errors collection when password changes
+        if (ValidationErrors.Contains("Passwords do not match"))
+        {
+            ValidationErrors.Remove("Passwords do not match");
+        }
+    }
+
     partial void OnProfilePhotoBase64Changed(string value)
     {
         HasProfilePhoto = !string.IsNullOrEmpty(value);
+    }
+}
+
+/// <summary>
+/// Custom validation attribute for future dates
+/// </summary>
+public class FutureDateAttribute : ValidationAttribute
+{
+    public override bool IsValid(object? value)
+    {
+        if (value is DateTime dateTime)
+        {
+            return dateTime > DateTime.Now;
+        }
+        
+        if (value is null)
+        {
+            return true; // Allow null values, use Required attribute for mandatory fields
+        }
+        
+        return false;
     }
 }

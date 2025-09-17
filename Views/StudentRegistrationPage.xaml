@@ -5,288 +5,380 @@
              xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
              Title="Student Registration"
              x:DataType="viewmodels:StudentRegistrationViewModel"
-             Shell.NavBarIsVisible="False">
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#1A1A1A}">
 
     <ScrollView VerticalScrollBarVisibility="Never">
-        <StackLayout Padding="20" Spacing="15">
+        <VerticalStackLayout Padding="24" Spacing="20">
 
             <!--  Header  -->
-            <Label FontAttributes="Bold"
-                   FontSize="24"
-                   HorizontalOptions="Center"
-                   Text="Student Registration"
-                   TextColor="{AppThemeBinding Light=Black,
-                                               Dark=White}" />
+            <VerticalStackLayout Spacing="8" Margin="0,0,0,24">
+                <Label Text="🎓" 
+                       FontSize="48" 
+                       HorizontalOptions="Center" 
+                       Margin="0,0,0,8" />
+                
+                <Label Text="Student Registration"
+                       FontAttributes="Bold"
+                       FontSize="28"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
 
-            <Label Margin="0,0,0,10"
-                   FontSize="14"
-                   HorizontalOptions="Center"
-                   Text="Join Campus Safe Ride for safer transportation"
-                   TextColor="{AppThemeBinding Light=Gray,
-                                               Dark=LightGray}" />
+                <Label Text="Join Campus Safe Ride for safer transportation"
+                       FontSize="16"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#5E81AC, Dark=#88C0D0}" />
+            </VerticalStackLayout>
 
             <!--  Progress Indicator  -->
-            <Frame Padding="15"
-                   BackgroundColor="{AppThemeBinding Light=#F8F9FA,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8"
-                   IsVisible="{Binding IsLoading}">
-                <StackLayout>
+            <Border Padding="20"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                    Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    IsVisible="{Binding IsLoading}">
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                            Offset="0,4"
+                            Radius="12"
+                            Opacity="0.1" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="12">
                     <Label FontAttributes="Bold"
-                           FontSize="14"
+                           FontSize="16"
                            HorizontalOptions="Center"
-                           Text="{Binding CurrentStep}" />
-                    <ProgressBar Margin="0,10,0,0" Progress="{Binding RegistrationProgress}" ProgressColor="#512BD4" />
-                    <Label FontSize="12"
+                           Text="{Binding CurrentStep}"
+                           TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                    <ProgressBar Progress="{Binding RegistrationProgress}" 
+                                 ProgressColor="#667EEA"
+                                 BackgroundColor="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}" />
+                    <Label FontSize="14"
                            HorizontalOptions="Center"
                            Text="Please wait while we process your registration..."
-                           TextColor="{AppThemeBinding Light=Gray,
-                                                       Dark=LightGray}" />
-                </StackLayout>
-            </Frame>
+                           TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}" />
+                </VerticalStackLayout>
+            </Border>
 
             <!--  Profile Photo Section (Optional)  -->
-            <Frame Padding="15"
-                   BackgroundColor="{AppThemeBinding Light=#F8F9FA,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <StackLayout Orientation="Horizontal" Spacing="15">
-                    <Frame Padding="0"
-                           BackgroundColor="{AppThemeBinding Light=LightGray,
-                                                             Dark=Gray}"
-                           CornerRadius="30"
-                           HeightRequest="60"
-                           WidthRequest="60">
+            <Border Padding="20"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                    Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12">
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.1" />
+                </Border.Shadow>
+                <HorizontalStackLayout Spacing="16">
+                    <Border BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#4A5568}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#6B7280}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 30"
+                            HeightRequest="60"
+                            WidthRequest="60">
                         <Label FontSize="24"
                                HorizontalOptions="Center"
                                Text="{Binding HasProfilePhoto, Converter={StaticResource BoolToTextConverter}, ConverterParameter='✓|📷'}"
                                TextColor="{Binding HasProfilePhoto, Converter={StaticResource BoolToColorConverter}}"
                                VerticalOptions="Center" />
-                    </Frame>
+                    </Border>
 
-                    <StackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center">
-                        <Label FontAttributes="Bold" FontSize="16" Text="Profile Photo (Optional)" />
+                    <VerticalStackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center" Spacing="8">
+                        <Label FontAttributes="Bold" 
+                               FontSize="16" 
+                               Text="Profile Photo (Optional)"
+                               TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
                         <Button BackgroundColor="Transparent"
                                 Command="{Binding SelectProfilePhotoCommand}"
                                 FontSize="14"
                                 HorizontalOptions="Start"
                                 Text="Select Photo"
-                                TextColor="#512BD4" />
-                    </StackLayout>
-                </StackLayout>
-            </Frame>
+                                TextColor="#667EEA" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
 
-            <!--  Full Name  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Entry BackgroundColor="Transparent"
-                       Placeholder="Full Name *"
-                       PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                          Dark=LightGray}"
-                       Text="{Binding FullName}"
-                       TextColor="{AppThemeBinding Light=Black,
-                                                   Dark=White}" />
-            </Frame>
+            <!--  Input Fields Section  -->
+            <VerticalStackLayout Spacing="16">
 
-            <!--  Matriculation Number  -->
-            <StackLayout>
-                <Frame Padding="0"
-                       BackgroundColor="{AppThemeBinding Light=White,
-                                                         Dark=#2D2D30}"
-                       BorderColor="{AppThemeBinding Light=LightGray,
-                                                     Dark=Gray}"
-                       CornerRadius="8">
-                    <Entry BackgroundColor="Transparent"
-                           Placeholder="Matriculation Number (e.g., U16CS1001) *"
-                           PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                              Dark=LightGray}"
-                           Text="{Binding MatriculationNumber}"
-                           TextColor="{AppThemeBinding Light=Black,
-                                                       Dark=White}" />
-                </Frame>
+                <!--  Full Name  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Full Name *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               Placeholder="Enter your full name"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding FullName}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
 
-                <Label Margin="10,2,0,0"
-                       FontSize="12"
-                       IsVisible="{Binding MatriculationValidationMessage, Converter={StaticResource StringToBoolConverter}}"
-                       Text="{Binding MatriculationValidationMessage}"
-                       TextColor="{Binding IsMatriculationValid, Converter={StaticResource BoolToColorConverter}}" />
-            </StackLayout>
+                <!--  Matriculation Number  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Matriculation Number *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               Placeholder="e.g., U16CS1001"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding MatriculationNumber}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
 
-            <!--  Faculty Picker  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Picker Title="Select Faculty *"
-                        BackgroundColor="Transparent"
-                        ItemsSource="{Binding Faculties}"
-                        SelectedItem="{Binding SelectedFaculty}"
-                        TextColor="{AppThemeBinding Light=Black,
-                                                    Dark=White}" />
-            </Frame>
+                    <Label FontSize="12"
+                           IsVisible="{Binding MatriculationValidationMessage, Converter={StaticResource StringToBoolConverter}}"
+                           Text="{Binding MatriculationValidationMessage}"
+                           TextColor="{Binding IsMatriculationValid, Converter={StaticResource BoolToColorConverter}}" />
+                </VerticalStackLayout>
 
-            <!--  Department Picker  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Picker Title="Select Department *"
-                        BackgroundColor="Transparent"
-                        IsEnabled="{Binding SelectedFaculty, Converter={StaticResource StringToBoolConverter}}"
-                        ItemsSource="{Binding Departments}"
-                        SelectedItem="{Binding SelectedDepartment}"
-                        TextColor="{AppThemeBinding Light=Black,
-                                                    Dark=White}" />
-            </Frame>
+                <!--  Faculty Picker  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Faculty *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Picker Title="Select Faculty"
+                                BackgroundColor="Transparent"
+                                ItemsSource="{Binding Faculties}"
+                                SelectedItem="{Binding SelectedFaculty}"
+                                TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                                FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
 
-            <!--  Phone Number  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Entry BackgroundColor="Transparent"
-                       Keyboard="Telephone"
-                       Placeholder="Phone Number (e.g., 08012345678) *"
-                       PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                          Dark=LightGray}"
-                       Text="{Binding PhoneNumber}"
-                       TextColor="{AppThemeBinding Light=Black,
-                                                   Dark=White}" />
-            </Frame>
+                <!--  Department Picker  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Department *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Picker Title="Select Department"
+                                BackgroundColor="Transparent"
+                                IsEnabled="{Binding SelectedFaculty, Converter={StaticResource StringToBoolConverter}}"
+                                ItemsSource="{Binding Departments}"
+                                SelectedItem="{Binding SelectedDepartment}"
+                                TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                                FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
 
-            <!--  Email Address  -->
-            <StackLayout>
-                <Frame Padding="0"
-                       BackgroundColor="{AppThemeBinding Light=White,
-                                                         Dark=#2D2D30}"
-                       BorderColor="{AppThemeBinding Light=LightGray,
-                                                     Dark=Gray}"
-                       CornerRadius="8">
-                    <Entry BackgroundColor="Transparent"
-                           Keyboard="Email"
-                           Placeholder="Email Address *"
-                           PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                              Dark=LightGray}"
-                           Text="{Binding EmailAddress}"
-                           TextColor="{AppThemeBinding Light=Black,
-                                                       Dark=White}" />
-                </Frame>
+                <!--  Phone Number  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Phone Number *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               Keyboard="Telephone"
+                               Placeholder="e.g., 08012345678"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding PhoneNumber}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
 
-                <Label Margin="10,2,0,0"
-                       FontSize="12"
-                       IsVisible="{Binding EmailValidationMessage, Converter={StaticResource StringToBoolConverter}}"
-                       Text="{Binding EmailValidationMessage}"
-                       TextColor="{Binding IsEmailValid, Converter={StaticResource BoolToColorConverter}}" />
+                <!--  Email Address  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Email Address *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               Keyboard="Email"
+                               Placeholder="Enter your email address"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding EmailAddress}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
 
-                <Label Margin="10,2,0,0"
-                       FontSize="11"
-                       Text="💡 Use your institutional email for faster verification"
-                       TextColor="{AppThemeBinding Light=Orange,
-                                                   Dark=Yellow}" />
-            </StackLayout>
+                    <Label FontSize="12"
+                           IsVisible="{Binding EmailValidationMessage, Converter={StaticResource StringToBoolConverter}}"
+                           Text="{Binding EmailValidationMessage}"
+                           TextColor="{Binding IsEmailValid, Converter={StaticResource BoolToColorConverter}}" />
 
-            <!--  Password  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Entry BackgroundColor="Transparent"
-                       IsPassword="True"
-                       Placeholder="Password (minimum 8 characters) *"
-                       PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                          Dark=LightGray}"
-                       Text="{Binding Password}"
-                       TextColor="{AppThemeBinding Light=Black,
-                                                   Dark=White}" />
-            </Frame>
+                    <Border BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#FFB74D, Dark=#F59E0B}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,8">
+                        <Label FontSize="12"
+                               Text="💡 Use your institutional email for faster verification"
+                               TextColor="{AppThemeBinding Light=#F57C00, Dark=#FBBF24}" />
+                    </Border>
+                </VerticalStackLayout>
 
-            <!--  Confirm Password  -->
-            <Frame Padding="0"
-                   BackgroundColor="{AppThemeBinding Light=White,
-                                                     Dark=#2D2D30}"
-                   BorderColor="{AppThemeBinding Light=LightGray,
-                                                 Dark=Gray}"
-                   CornerRadius="8">
-                <Entry BackgroundColor="Transparent"
-                       IsPassword="True"
-                       Placeholder="Confirm Password *"
-                       PlaceholderColor="{AppThemeBinding Light=Gray,
-                                                          Dark=LightGray}"
-                       Text="{Binding ConfirmPassword}"
-                       TextColor="{AppThemeBinding Light=Black,
-                                                   Dark=White}" />
-            </Frame>
+                <!--  Password  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Password *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               IsPassword="True"
+                               Placeholder="Minimum 8 characters"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding Password}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!--  Confirm Password  -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Confirm Password *" 
+                           FontSize="14" 
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#495057, Dark=#D1D5DB}" />
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="16,12">
+                        <Entry BackgroundColor="Transparent"
+                               IsPassword="True"
+                               Placeholder="Re-enter your password"
+                               PlaceholderColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                               Text="{Binding ConfirmPassword}"
+                               TextColor="{AppThemeBinding Light=#212529, Dark=#F8F9FA}"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
 
             <!--  Validation Errors  -->
-            <CollectionView BackgroundColor="Transparent" IsVisible="{Binding ShowValidationErrors}" ItemsSource="{Binding ValidationErrors}">
+            <CollectionView BackgroundColor="Transparent" 
+                            IsVisible="{Binding ShowValidationErrors}" 
+                            ItemsSource="{Binding ValidationErrors}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <StackLayout Margin="0,2,0,0" Orientation="Horizontal">
-                            <Label FontSize="12" Text="{Binding ErrorMessage}" TextColor="Red" />
-                            <Label FontSize="12" Text="{Binding ValidationErrors}" TextColor="Red" />
-                        </StackLayout>
+                        <Border BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                                Stroke="{AppThemeBinding Light=#FCA5A5, Dark=#DC2626}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="12,8"
+                                Margin="0,2">
+                            <Label FontSize="12" 
+                                   Text="{Binding ErrorMessage}" 
+                                   TextColor="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+                        </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
             <!--  Error Message  -->
-            <Label FontSize="14"
-                   HorizontalOptions="Center"
-                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
-                   Text="{Binding ErrorMessage}"
-                   TextColor="Red" />
+            <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+                    BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                    Stroke="{AppThemeBinding Light=#FCA5A5, Dark=#DC2626}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8">
+                <Label FontSize="14"
+                       HorizontalOptions="Center"
+                       Text="{Binding ErrorMessage}"
+                       TextColor="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+            </Border>
 
             <!--  Success Message  -->
-            <Label FontSize="14"
-                   HorizontalOptions="Center"
-                   IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}"
-                   Text="{Binding SuccessMessage}"
-                   TextColor="Green" />
+            <Border IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}"
+                    BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
+                    Stroke="{AppThemeBinding Light=#86EFAC, Dark=#16A34A}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8">
+                <Label FontSize="14"
+                       HorizontalOptions="Center"
+                       Text="{Binding SuccessMessage}"
+                       TextColor="{AppThemeBinding Light=#16A34A, Dark=#86EFAC}" />
+            </Border>
 
             <!--  Register Button  -->
-            <Button Margin="0,20,0,10"
-                    BackgroundColor="#512BD4"
+            <Button Text="Register Student Account"
                     Command="{Binding RegisterStudentCommand}"
-                    CornerRadius="8"
+                    TextColor="White" 
+                    FontSize="16" 
                     FontAttributes="Bold"
-                    FontSize="16"
-                    HeightRequest="50"
-                    Text="Register Student Account"
-                    TextColor="White">
+                    HeightRequest="52"
+                    CornerRadius="12"
+                    Margin="0,24,0,0">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#667EEA" Offset="0.0" />
+                        <GradientStop Color="#764BA2" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+                <Button.Shadow>
+                    <Shadow Brush="#667EEA40"
+                            Offset="0,4"
+                            Radius="12"
+                            Opacity="0.3" />
+                </Button.Shadow>
                 <Button.Triggers>
                     <DataTrigger Binding="{Binding IsLoading}" TargetType="Button" Value="True">
                         <Setter Property="Text" Value="Registering..." />
                         <Setter Property="IsEnabled" Value="False" />
+                        <Setter Property="Opacity" Value="0.7" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
 
             <!--  Already have account link  -->
-            <StackLayout Margin="0,10,0,20" HorizontalOptions="Center" Orientation="Horizontal">
-                <Label Text="Already have an account?" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
-                <Label FontAttributes="Bold" Text="Sign In" TextColor="#512BD4">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="4" Margin="0,16,0,24">
+                <Label Text="Already have an account?" 
+                       TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}" />
+                <Label FontAttributes="Bold" 
+                       Text="Sign In" 
+                       TextColor="#667EEA">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding NavigateToLoginCommand}" />
                     </Label.GestureRecognizers>
                 </Label>
-            </StackLayout>
+            </HorizontalStackLayout>
 
-        </StackLayout>
+        </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

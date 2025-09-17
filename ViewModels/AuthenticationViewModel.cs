@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CampusSafeRide.Services;
+using CampusSafeRide.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace CampusSafeRide.ViewModels;
@@ -9,6 +10,8 @@ public partial class AuthenticationViewModel : ObservableObject
 {
     private readonly IAuthenticationService _authService;
     private readonly IStudentService _studentService;
+    private readonly IDriverService _driverService;
+    private readonly IUserRoleService _userRoleService;
     private readonly IActivityService _activityService;
     private readonly ILogger<AuthenticationViewModel> _logger;
 
@@ -39,11 +42,15 @@ public partial class AuthenticationViewModel : ObservableObject
     public AuthenticationViewModel(
         IAuthenticationService authService, 
         IStudentService studentService,
+        IDriverService driverService,
+        IUserRoleService userRoleService,
         IActivityService activityService,
         ILogger<AuthenticationViewModel> logger)
     {
         _authService = authService;
         _studentService = studentService;
+        _driverService = driverService;
+        _userRoleService = userRoleService;
         _activityService = activityService;
         _logger = logger;
         
@@ -98,25 +105,56 @@ public partial class AuthenticationViewModel : ObservableObject
                     return;
                 }
 
-                await _activityService.LogActivityAsync("EmailLoginAttempt", 
-                    $"Email login attempt: {Email}");
+                // First, try driver authentication
+                var emailParts = Email.Split('@');
+                if (emailParts.Length == 2)
+                {
+                    var localPart = emailParts[0];
+                    // Check if email looks like a driver ID pattern
+                    if (localPart.ToUpper().Contains("DRV") || localPart.ToUpper().StartsWith("UNIJOS-DRV"))
+                    {
+                        await _activityService.LogActivityAsync("DriverLoginAttempt", 
+                            $"Driver login attempt: {Email}");
 
-                result = await _authService.SignInAsync(Email, Password);
-                if (result != null)
-                {
-                    _logger.LogInformation("User signed in successfully with email: {Email}", Email);
-                    await _activityService.LogActivityAsync("EmailLoginSuccess", 
-                        $"Email login successful: {Email}", result.UserId);
+                        result = await _driverService.AuthenticateDriverAsync(localPart, Password);
+                        if (result != null)
+                        {
+                            _logger.LogInformation("Driver signed in successfully: {Email}", Email);
+                            await _activityService.LogActivityAsync("DriverLoginSuccess", 
+                                $"Driver login successful: {Email}", result.UserId);
+                        }
+                        else
+                        {
+                            await _activityService.LogActivityAsync("DriverLoginFailed", 
+                                $"Driver login failed: {Email}");
+                        }
+                    }
                 }
-                else
+
+                // If driver auth failed or not a driver email, try regular email auth
+                if (result == null)
                 {
-                    await _activityService.LogActivityAsync("EmailLoginFailed", 
-                        $"Email login failed: {Email}");
+                    await _activityService.LogActivityAsync("EmailLoginAttempt", 
+                        $"Email login attempt: {Email}");
+
+                    result = await _authService.SignInAsync(Email, Password);
+                    if (result != null)
+                    {
+                        _logger.LogInformation("User signed in successfully with email: {Email}", Email);
+                        await _activityService.LogActivityAsync("EmailLoginSuccess", 
+                            $"Email login successful: {Email}", result.UserId);
+                    }
+                    else
+                    {
+                        await _activityService.LogActivityAsync("EmailLoginFailed", 
+                            $"Email login failed: {Email}");
+                    }
                 }
             }
 
             if (result != null)
             {
+                // Navigate to the role-specific homepage
                 await Shell.Current.GoToAsync("//main");
             }
             else
@@ -210,9 +248,22 @@ public partial class AuthenticationViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleLoginMethod()
+    private void ToggleLoginMethod(object? parameter = null)
     {
-        UseMatriculationLogin = !UseMatriculationLogin;
+        if (parameter is string value && bool.TryParse(value, out bool useMatriculation))
+        {
+            UseMatriculationLogin = useMatriculation;
+        }
+        else if (parameter is bool boolValue)
+        {
+            UseMatriculationLogin = boolValue;
+        }
+        else
+        {
+            // Default behavior - toggle
+            UseMatriculationLogin = !UseMatriculationLogin;
+        }
+        
         LoginMethod = UseMatriculationLogin ? "Student Login" : "Staff/Driver Login";
         ErrorMessage = string.Empty;
 

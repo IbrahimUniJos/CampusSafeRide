@@ -55,8 +55,12 @@ public class StudentService : IStudentService
                 return result;
             }
 
+            // Create document reference first and set ID
+            var studentRef = _firestoreDb.Collection(STUDENTS_COLLECTION).Document();
+            
             var studentProfile = new StudentProfile
             {
+                Id = studentRef.Id,  // Set the ID from the document reference
                 UserId = authResult.UserId,
                 FullName = request.FullName.Trim(),
                 MatriculationNumber = request.MatriculationNumber.ToUpper().Trim(),
@@ -67,6 +71,7 @@ public class StudentService : IStudentService
                 Status = StudentAccountStatus.Active,
                 IsEmailVerified = false,
                 IsPhoneVerified = false
+                // CreatedAt and UpdatedAt are automatically set by BaseFirestoreEntity
             };
 
             if (!string.IsNullOrWhiteSpace(request.ProfilePhotoBase64))
@@ -74,21 +79,14 @@ public class StudentService : IStudentService
                 studentProfile.ProfilePhotoUrl = await UploadProfilePhotoAsync(authResult.UserId!, request.ProfilePhotoBase64);
             }
 
-            // Direct Firestore add operation
-            var docRef = await _firestoreDb.Collection(STUDENTS_COLLECTION).AddAsync(studentProfile);
-            var studentId = docRef.Id;
-            
-            if (string.IsNullOrEmpty(studentId))
-            {
-                result.Errors.Add("Failed to save student profile. Please contact support.");
-                return result;
-            }
+            // Use the document reference to set the data
+            await studentRef.SetAsync(studentProfile).ConfigureAwait(false);
 
             result.IsSuccess = true;
-            result.UserId = studentId;
+            result.UserId = studentProfile.Id;
             result.Profile = studentProfile;
 
-            await _activityService.LogActivityAsync("StudentRegistrationSuccess", $"Student registered: {studentProfile.MatriculationNumber}", studentId);
+            await _activityService.LogActivityAsync("StudentRegistrationSuccess", $"Student registered: {studentProfile.MatriculationNumber}", studentProfile.Id);
             _logger.LogInformation("Successfully registered student: {MatricNumber}", request.MatriculationNumber);
             return result;
         }
@@ -105,7 +103,7 @@ public class StudentService : IStudentService
         try
         {
             var docRef = _firestoreDb.Collection(STUDENTS_COLLECTION).Document(userId);
-            var snapshot = await docRef.GetSnapshotAsync();
+            var snapshot = await docRef.GetSnapshotAsync().ConfigureAwait(false);
             
             if (snapshot.Exists)
             {
@@ -146,7 +144,7 @@ public class StudentService : IStudentService
             }
 
             var docRef = _firestoreDb.Collection(STUDENTS_COLLECTION).Document(userId);
-            await docRef.SetAsync(profile, SetOptions.Overwrite);
+            await docRef.SetAsync(profile, SetOptions.Overwrite).ConfigureAwait(false);
 
             await _activityService.LogActivityAsync("StudentProfileUpdated", $"Profile updated: {profile.MatriculationNumber}", userId);
             return true;
@@ -547,11 +545,11 @@ public class StudentService : IStudentService
     {
         try
         {
-            var query = _firestoreDb.Collection(DRIVERS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
                 .WhereEqualTo("driverId", driverId.ToUpperInvariant())
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<DriverProfile>();
         }
         catch (Exception ex)
@@ -615,11 +613,11 @@ public class StudentService : IStudentService
     {
         try
         {
-            var query = _firestoreDb.Collection(STUDENTS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(STUDENTS_COLLECTION)
                 .WhereEqualTo("matriculationNumber", matriculationNumber)
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<StudentProfile>();
         }
         catch (Exception ex)
@@ -633,11 +631,11 @@ public class StudentService : IStudentService
     {
         try
         {
-            var query = _firestoreDb.Collection(STUDENTS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(STUDENTS_COLLECTION)
                 .WhereEqualTo("emailAddress", email.ToLowerInvariant())
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<StudentProfile>();
         }
         catch (Exception ex)

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using CampusSafeRide.Configuration;
+using CampusSafeRide.Exceptions;
 
 namespace CampusSafeRide.Services;
 
@@ -62,6 +63,8 @@ public class AuthenticationService : IAuthenticationService
                         RefreshToken = authResponse.RefreshToken,
                         ExpiresAt = DateTime.UtcNow.AddSeconds(int.Parse(authResponse.ExpiresIn ?? "3600"))
                     };
+
+                    
 
                     // Store tokens securely
                     await SecureStorage.SetAsync("firebase_id_token", _currentUser.IdToken);
@@ -353,10 +356,4 @@ internal class FirebaseError
     public int Code { get; set; }
     public string? Message { get; set; }
     public object[]? Errors { get; set; }
-}
-
-public class AuthenticationException : Exception
-{
-    public AuthenticationException(string message) : base(message) { }
-    public AuthenticationException(string message, Exception innerException) : base(message, innerException) { }
 }

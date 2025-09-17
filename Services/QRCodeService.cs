@@ -12,39 +12,23 @@ namespace CampusSafeRide.Services;
 /// </summary>
 public class QRCodeService : IQRCodeService
 {
-    private readonly IDriverService _driverService;
     private readonly ILogger<QRCodeService> _logger;
     private const int QR_CODE_VALIDITY_MINUTES = 30; // QR codes expire after 30 minutes
 
-    public QRCodeService(
-        IDriverService driverService,
-        ILogger<QRCodeService> logger)
+    public QRCodeService(ILogger<QRCodeService> logger)
     {
-        _driverService = driverService;
         _logger = logger;
     }
 
     /// <summary>
     /// Generate QR code for driver - REQ-DRV-005
     /// </summary>
-    public async Task<QRCodeGenerationResult> GenerateDriverQRCodeAsync(string driverId, string vehicleId)
+    public async Task<Interfaces.QRCodeGenerationResult> GenerateDriverQRCodeAsync(string driverId, string vehicleId)
     {
-        var result = new QRCodeGenerationResult();
+        var result = new Interfaces.QRCodeGenerationResult();
 
         try
         {
-            // Use the consolidated DriverService to get driver by driver ID
-            // Since we don't have GetByDriverIdAsync in IDriverService, we'll need to get all drivers and filter
-            // Or we could extend IDriverService to include this method
-            // For now, let's validate the driver through the consolidated service
-            
-            // Get all pending drivers to check if this driver exists (this is a workaround)
-            var pendingDrivers = await _driverService.GetPendingApprovalAsync();
-            var allDrivers = pendingDrivers.ToList();
-            
-            // We need a better way to get driver by driverId, but for now we'll create QR code data directly
-            // and validate later during parsing
-            
             // Create QR code data
             var timestamp = DateTime.UtcNow;
             var qrCodeData = CreateQRCodeData(driverId, vehicleId, timestamp);
@@ -115,21 +99,15 @@ public class QRCodeService : IQRCodeService
                 result.ErrorMessage = "QR code has expired. Please ask driver to generate a new one.";
                 return result;
             }
-
-            // For validation, we'll try to get pending drivers and check if the driver exists
-            // This is a simplified validation since we don't have a direct GetByDriverId method
-            // In a real implementation, you might want to add this method to IDriverService
-            var pendingDrivers = await _driverService.GetPendingApprovalAsync();
-            var allDrivers = pendingDrivers.ToList();
             
-            // For now, we'll assume the driver is valid if the QR code format is correct
-            // In a production system, you'd want to properly validate against the driver database
+            // We no longer validate against the driver database here to avoid circular dependency
+            // Driver validation should be done by the consumer of this service
             
             // Success - populate result with available information
             result.IsSuccess = true;
             result.DriverId = qrData.DriverId;
             result.VehicleId = qrData.VehicleId;
-            result.DriverName = $"Driver {qrData.DriverId}"; // Placeholder since we can't easily get name
+            result.DriverName = $"Driver {qrData.DriverId}"; // Placeholder
             result.Timestamp = qrData.Timestamp;
 
             _logger.LogInformation("QR code parsed successfully. Driver: {DriverId}, Vehicle: {VehicleId}", 

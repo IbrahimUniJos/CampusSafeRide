@@ -27,18 +27,14 @@ namespace CampusSafeRide
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            // Configure Firebase settings
+            builder.Services.Configure<FirebaseConfiguration>(config =>
+            {
+                config.ApiKey = "AIzaSyDIYB2G0ymj-OseYhYd1p8nnpeCy6VbW48"; 
+                config.AuthDomain = "campussaferide-c53ad.firebaseapp.com";
+                config.StorageBucket = "campussaferide-c53ad.appspot.com";
+            });
 
-
-
-            //builder.Services.AddFirestoreDb(service =>
-            //{
-            //    var filestream = FileSystem.OpenAppPackageFileAsync("firebase-adminsdk.json").GetAwaiter().GetResult();
-            //    var reader = new StreamReader(filestream);
-            //    var jsonCredentials = reader.ReadToEnd();
-
-            //    service.ProjectId = "campussaferideunijos";
-            //    service.JsonCredentials = jsonCredentials;
-            //});
 
             // Register FirestoreDb singleton using bundled service account credentials.
             builder.Services.AddSingleton(provider =>
@@ -53,38 +49,41 @@ namespace CampusSafeRide
             });
 
     
-
-
-
-
-        // Register HttpClient
-        builder.Services.AddHttpClient<AuthenticationService>();
+            // Register HttpClient
+            builder.Services.AddHttpClient<AuthenticationService>();
             builder.Services.AddHttpClient<StudentService>();
             builder.Services.AddHttpClient<DriverService>();
             builder.Services.AddHttpClient<RideService>();
             builder.Services.AddHttpClient<IncidentReportService>();
 
-            builder.Services.AddTransient<IRideFirestoreService, RideFirestoreService>();
-            builder.Services.AddTransient<IIncidentReportFirestoreService, IncidentReportFirestoreService>();
-
             // Register core services
             builder.Services.AddTransient<IAuthenticationService, AuthenticationService>();
             builder.Services.AddTransient<IActivityService, ActivityService>();
+            builder.Services.AddTransient<IUserRoleService, UserRoleService>();
 
-            // Register QR code service
+            // Register infrastructure services
+            builder.Services.AddTransient<IRideFirestoreService, RideFirestoreService>();
+            builder.Services.AddTransient<IIncidentReportFirestoreService, IncidentReportFirestoreService>();
+            
+            // Register QR code service before services that depend on it
             builder.Services.AddTransient<IQRCodeService, QRCodeService>();
-
-            // Register student services
+            
+            // Register student and ride services
             builder.Services.AddTransient<IStudentService, StudentService>();
             builder.Services.AddTransient<IRideService, RideService>();
             builder.Services.AddTransient<IIncidentReportService, IncidentReportService>();
 
-            // Register driver services
+            // Register driver services last
             builder.Services.AddTransient<IDriverService, DriverService>();
             
             // Register ViewModels
             builder.Services.AddTransient<AuthenticationViewModel>();
             builder.Services.AddTransient<MainPageViewModel>();
+            
+            // Homepage ViewModels
+            builder.Services.AddTransient<HomePageViewModel>();
+            builder.Services.AddTransient<StudentHomePageViewModel>();
+            builder.Services.AddTransient<DriverHomePageViewModel>();
             
             // Registration ViewModels (Transient for fresh state)
             builder.Services.AddTransient<StudentRegistrationViewModel>();
@@ -106,6 +105,15 @@ namespace CampusSafeRide
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<QRCodeScannerPage>();
             builder.Services.AddTransient<QRCodeGeneratorPage>();
+            
+            // Homepage Pages
+            builder.Services.AddTransient<HomePage>();
+            builder.Services.AddTransient<StudentHomePage>();
+            builder.Services.AddTransient<DriverHomePage>();
+            
+            // Homepage Content Views
+            builder.Services.AddTransient<StudentHomeContent>();
+            builder.Services.AddTransient<DriverHomeContent>();
 
 #if DEBUG
             builder.Logging.AddDebug();

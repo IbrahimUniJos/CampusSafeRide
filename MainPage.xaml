@@ -4,107 +4,275 @@
              xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
              x:Class="CampusSafeRide.MainPage"
              x:DataType="viewmodels:MainPageViewModel"
-             Title="Campus Safe Ride">
+             Title="Campus Safe Ride"
+             BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#1A1A1A}">
 
     <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
+        <VerticalStackLayout Padding="32" Spacing="32">
             
-            <!-- App Logo -->
-            <Image
-                Source="dotnet_bot.png"
-                HeightRequest="120"
-                Aspect="AspectFit"
-                SemanticProperties.Description="Campus Safe Ride Logo" />
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="16" Margin="0,0,0,16">
+                
+                <!-- App Logo -->
+                <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                        Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 24"
+                        HeightRequest="120"
+                        WidthRequest="120"
+                        HorizontalOptions="Center">
+                    <Border.Shadow>
+                        <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                                Offset="0,4"
+                                Radius="12"
+                                Opacity="0.1" />
+                    </Border.Shadow>
+                    <Label Text="🚗"
+                           FontSize="48"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
 
-            <!-- Welcome Message -->
-            <Label
-                Text="{Binding WelcomeMessage}"
-                Style="{StaticResource Headline}"
-                HorizontalOptions="Center"
-                SemanticProperties.HeadingLevel="Level1" />
+                <!-- Welcome Message -->
+                <Label Text="{Binding WelcomeMessage}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}"
+                       HorizontalTextAlignment="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+                
+            </VerticalStackLayout>
 
-            <!-- User Info -->
-            <Frame BackgroundColor="{AppThemeBinding Light=LightGray, Dark=DarkGray}"
-                   Padding="20"
-                   CornerRadius="10"
-                   IsVisible="{Binding IsSignedIn}">
-                <StackLayout>
+            <!-- User Info Card -->
+            <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                    Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="24"
+                    IsVisible="{Binding IsSignedIn}">
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                            Offset="0,4"
+                            Radius="12"
+                            Opacity="0.1" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="12">
                     <Label Text="Account Information"
                            FontSize="18"
                            FontAttributes="Bold"
-                           HorizontalOptions="Center" />
-                    <Label Text="{Binding UserEmail}"
-                           FontSize="14"
                            HorizontalOptions="Center"
-                           Margin="0,10,0,0" />
-                </StackLayout>
-            </Frame>
+                           TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                    <Label Text="{Binding UserEmail}"
+                           FontSize="16"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#5E81AC, Dark=#88C0D0}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <!-- Main Actions -->
-            <StackLayout Spacing="15" IsVisible="{Binding IsSignedIn}">
+            <!-- Main Actions Section -->
+            <VerticalStackLayout Spacing="16" IsVisible="{Binding IsSignedIn}">
                 
+                <!-- Primary Action Button -->
                 <Button Text="Request a Ride"
-                        BackgroundColor="#512BD4"
                         TextColor="White"
-                        CornerRadius="8"
-                        HeightRequest="50"
-                        FontSize="16"
-                        FontAttributes="Bold" />
+                        CornerRadius="16"
+                        HeightRequest="56"
+                        FontSize="18"
+                        FontAttributes="Bold">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#667EEA" Offset="0.0" />
+                            <GradientStop Color="#764BA2" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                    <Button.Shadow>
+                        <Shadow Brush="#667EEA40"
+                                Offset="0,6"
+                                Radius="16"
+                                Opacity="0.3" />
+                    </Button.Shadow>
+                </Button>
                 
-                <Button Text="View Ride History"
-                        BackgroundColor="Transparent"
-                        TextColor="#512BD4"
-                        BorderColor="#512BD4"
-                        BorderWidth="1"
-                        CornerRadius="8"
-                        HeightRequest="50"
-                        FontSize="16" />
-                
-                <Button Text="Emergency Contact"
-                        BackgroundColor="#FF6B6B"
-                        TextColor="White"
-                        CornerRadius="8"
-                        HeightRequest="50"
-                        FontSize="16"
-                        FontAttributes="Bold" />
+                <!-- Secondary Actions Grid -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    
+                    <!-- View History Button -->
+                    <Border Grid.Column="0"
+                            BackgroundColor="Transparent" 
+                            Stroke="#667EEA"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 12"
+                            HeightRequest="52">
+                        <Button Text="View History"
+                                BackgroundColor="Transparent" 
+                                TextColor="#667EEA" 
+                                FontSize="16"
+                                FontAttributes="Bold" />
+                    </Border>
+                    
+                    <!-- Emergency Button -->
+                    <Button Grid.Column="1"
+                            Text="Emergency"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="52"
+                            FontSize="16"
+                            FontAttributes="Bold">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#EF4444" Offset="0.0" />
+                                <GradientStop Color="#DC2626" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
+                    
+                </Grid>
 
-            </StackLayout>
+            </VerticalStackLayout>
 
-            <!-- Account Actions -->
-            <StackLayout Spacing="10" Margin="0,20,0,0">
+            <!-- Quick Stats Card (for authenticated users) -->
+            <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                    Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20"
+                    IsVisible="{Binding IsSignedIn}">
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.1" />
+                </Border.Shadow>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                    
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="🚗"
+                               FontSize="24"
+                               HorizontalOptions="Center" />
+                        <Label Text="Total Rides"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}" />
+                        <Label Text="0"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="⭐"
+                               FontSize="24"
+                               HorizontalOptions="Center" />
+                        <Label Text="Rating"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}" />
+                        <Label Text="5.0"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Grid.Column="2" Spacing="4">
+                        <Label Text="💰"
+                               FontSize="24"
+                               HorizontalOptions="Center" />
+                        <Label Text="Saved"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}" />
+                        <Label Text="₦0"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                    </VerticalStackLayout>
+                    
+                </Grid>
+            </Border>
+
+            <!-- Account Actions Section -->
+            <VerticalStackLayout Spacing="12">
                 
+                <!-- Refresh Button (for authenticated users) -->
                 <Button Text="Refresh User Info"
                         Command="{Binding RefreshUserInfoCommand}"
                         BackgroundColor="Transparent"
-                        TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                        TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
                         FontSize="14"
                         IsVisible="{Binding IsSignedIn}" />
                 
+                <!-- Sign Out Button -->
                 <Button Text="Sign Out"
                         Command="{Binding SignOutCommand}"
                         BackgroundColor="Transparent"
-                        TextColor="Red"
+                        TextColor="#EF4444"
                         FontSize="16"
+                        FontAttributes="Bold"
                         IsVisible="{Binding IsSignedIn}" />
                 
                 <!-- Sign In Prompt for unauthenticated users -->
-                <StackLayout IsVisible="{Binding IsSignedIn, Converter={StaticResource InvertedBoolConverter}}"
-                             Spacing="15">
-                    <Label Text="Please sign in to access Campus Safe Ride services"
-                           HorizontalOptions="Center"
-                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
-                    <Button Text="Go to Sign In"
-                            BackgroundColor="#512BD4"
-                            TextColor="White"
-                            CornerRadius="8"
-                            HeightRequest="50"
-                            FontSize="16"
-                            Clicked="OnSignInClicked" />
-                </StackLayout>
+                <VerticalStackLayout IsVisible="{Binding IsSignedIn, Converter={StaticResource InvertedBoolConverter}}"
+                                     Spacing="20">
+                    
+                    <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#2D3748}"
+                            Stroke="{AppThemeBinding Light=#E9ECEF, Dark=#4A5568}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="24">
+                        <Border.Shadow>
+                            <Shadow Brush="{AppThemeBinding Light=#00000010, Dark=#00000020}"
+                                    Offset="0,4"
+                                    Radius="12"
+                                    Opacity="0.1" />
+                        </Border.Shadow>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="🔐"
+                                   FontSize="48"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Welcome to Campus Safe Ride!"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#2E3440, Dark=#ECEFF4}" />
+                            <Label Text="Please sign in to access all features and start your safe transportation journey"
+                                   FontSize="14"
+                                   HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6C757D, Dark=#9CA3AF}"
+                                   HorizontalTextAlignment="Center"
+                                   LineHeight="1.4" />
+                            <Button Text="Get Started"
+                                    TextColor="White"
+                                    CornerRadius="12"
+                                    HeightRequest="52"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    Clicked="OnSignInClicked">
+                                <Button.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#667EEA" Offset="0.0" />
+                                        <GradientStop Color="#764BA2" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Button.Background>
+                                <Button.Shadow>
+                                    <Shadow Brush="#667EEA40"
+                                            Offset="0,4"
+                                            Radius="12"
+                                            Opacity="0.3" />
+                                </Button.Shadow>
+                            </Button>
+                        </VerticalStackLayout>
+                    </Border>
+                    
+                </VerticalStackLayout>
                 
-            </StackLayout>
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>

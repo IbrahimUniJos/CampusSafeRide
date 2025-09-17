@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CampusSafeRide.Views.HomePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:CampusSafeRide.ViewModels"
+             xmlns:views="clr-namespace:CampusSafeRide.Views"
+             Title="Home"
+             x:DataType="viewmodels:HomePageViewModel"
+             BackgroundColor="{AppThemeBinding Light=#F8F9FA,
+                                               Dark=#1E1E1E}">
+
+    <Shell.TitleView>
+        <Grid>
+            <Label FontAttributes="Bold"
+                   FontSize="18"
+                   Text="{Binding PageTitle}"
+                   TextColor="{Binding TitleColor}"
+                   VerticalOptions="Center" />
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid>
+        <!--  Loading State  -->
+        <StackLayout HorizontalOptions="Center" IsVisible="{Binding IsLoading}" VerticalOptions="Center">
+            <ActivityIndicator HeightRequest="50" IsRunning="{Binding IsLoading}" Color="{AppThemeBinding Light=#2E7D32, Dark=#4CAF50}" />
+            <Label Margin="0,20,0,0"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   Text="Loading your homepage..."
+                   TextColor="{AppThemeBinding Light=#666,
+                                               Dark=#AAA}" />
+        </StackLayout>
+
+        <!--  Error State  -->
+        <!--
+        <StackLayout Padding="40"
+                     HorizontalOptions="Center"
+                     IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+                     VerticalOptions="Center">
+            <Label Margin="0,0,0,20"
+                   FontSize="48"
+                   HorizontalOptions="Center"
+                   Text="❌" />
+            <Label Margin="0,0,0,20"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   Text="{Binding ErrorMessage}"
+                   TextColor="Red" />
+            <Button Padding="20,10"
+                    BackgroundColor="{AppThemeBinding Light=#2E7D32,
+                                                      Dark=#4CAF50}"
+                    Command="{Binding LoadUserRoleCommand}"
+                    CornerRadius="8"
+                    FontSize="14"
+                    Text="Try Again"
+                    TextColor="White" />
+        </StackLayout>-->
+
+        <!--  Student HomePage Content  -->
+        <!--<views:StudentHomeContent BindingContext="{Binding StudentViewModel}" IsVisible="{Binding IsStudent}" />-->
+
+        <!--  Driver HomePage Content  -->
+        <views:DriverHomeContent BindingContext="{Binding DriverViewModel}" IsVisible="{Binding IsDriver}" />
+
+        <!--  Administrator HomePage (Placeholder)  -->
+        <!--<StackLayout Padding="40"
+                     HorizontalOptions="Center"
+                     IsVisible="{Binding IsAdministrator}"
+                     VerticalOptions="Center">
+            <Label Margin="0,0,0,20"
+                   FontSize="48"
+                   HorizontalOptions="Center"
+                   Text="🔧" />
+            <Label Margin="0,0,0,10"
+                   FontAttributes="Bold"
+                   FontSize="24"
+                   HorizontalOptions="Center"
+                   Text="Administrator Dashboard"
+                   TextColor="{AppThemeBinding Light=#333,
+                                               Dark=#FFF}" />
+            <Label Margin="0,0,0,20"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   Text="Coming Soon"
+                   TextColor="{AppThemeBinding Light=#666,
+                                               Dark=#AAA}" />
+            <Button Padding="20,10"
+                    BackgroundColor="Transparent"
+                    BorderColor="{AppThemeBinding Light=#D32F2F,
+                                                  Dark=#F44336}"
+                    BorderWidth="1"
+                    Command="{Binding SignOutCommand}"
+                    CornerRadius="8"
+                    FontSize="14"
+                    Text="Sign Out"
+                    TextColor="{AppThemeBinding Light=#D32F2F,
+                                                Dark=#F44336}" />
+        </StackLayout>-->
+    </Grid>
+</ContentPage>

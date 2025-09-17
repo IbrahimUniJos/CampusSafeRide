@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using Google.Cloud.Firestore;
 using CampusSafeRide.Extensions;
 using CampusSafeRide.Services.Interfaces;
+using QRCodeGenerationResult = CampusSafeRide.Services.Interfaces.QRCodeGenerationResult;
 
 namespace CampusSafeRide.Services;
 
@@ -60,9 +61,13 @@ public class DriverService : IDriverService
                 return result;
             }
 
+            // Create document reference first and set ID
+            var driverRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document();
+
             // Create driver profile
             var driverProfile = new DriverProfile
             {
+                Id = driverRef.Id,  // Set the ID from the document reference
                 UserId = authResult.UserId,
                 FullName = request.FullName.Trim(),
                 DriverId = request.DriverId.ToUpper().Trim(),
@@ -75,9 +80,8 @@ public class DriverService : IDriverService
                     ? Timestamp.FromDateTime(request.LicenseExpiryDate.Value.ToUniversalTime()) 
                     : null,
                 YearsOfExperience = request.YearsOfExperience,
-                CreatedAt = DateTime.UtcNow.ToFirestoreTimestamp(),
-                UpdatedAt = DateTime.UtcNow.ToFirestoreTimestamp(),
                 Status = DriverAccountStatus.Pending // Requires admin approval
+                // CreatedAt and UpdatedAt are automatically set by BaseFirestoreEntity
             };
 
             // Upload driver photo (mandatory)
@@ -87,15 +91,8 @@ public class DriverService : IDriverService
                 driverProfile.ProfilePhotoUrl = photoUrl;
             }
 
-            // Save driver profile to Firestore
-            var docRef = await _firestoreDb.Collection(DRIVERS_COLLECTION).AddAsync(driverProfile);
-            var driverId = docRef.Id;
-            
-            if (string.IsNullOrEmpty(driverId))
-            {
-                result.Errors.Add("Failed to save driver profile. Please contact support.");
-                return result;
-            }
+            // Use the document reference to set the data
+            await driverRef.SetAsync(driverProfile).ConfigureAwait(false);
 
             // Log activity
             await _activityService.LogActivityAsync("DriverRegistration", 
@@ -122,14 +119,12 @@ public class DriverService : IDriverService
     {
         try
         {
-            var docRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document(userId);
-            var snapshot = await docRef.GetSnapshotAsync();
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
+                .WhereEqualTo("userId", userId)
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            if (snapshot.Exists)
-            {
-                return snapshot.ConvertTo<DriverProfile>();
-            }
-            return null;
+            return snapshot.Documents.FirstOrDefault()?.ConvertTo<DriverProfile>();
         }
         catch (Exception ex)
         {
@@ -154,7 +149,7 @@ public class DriverService : IDriverService
             profile.ApprovedAt = existingProfile.ApprovedAt;
             profile.ApprovedBy = existingProfile.ApprovedBy;
             profile.Id = existingProfile.Id;
-            profile.UpdatedAt = DateTime.UtcNow.ToFirestoreTimestamp();
+            profile.UpdatedAt = TimestampExtensions.ToFirestoreTimestamp(DateTime.UtcNow);
 
             // Uniqueness checks if email changed
             if (!string.Equals(existingProfile.EmailAddress, profile.EmailAddress, StringComparison.OrdinalIgnoreCase))
@@ -168,7 +163,7 @@ public class DriverService : IDriverService
             }
 
             var docRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document(userId);
-            await docRef.SetAsync(profile, SetOptions.Overwrite);
+            await docRef.SetAsync(profile, SetOptions.Overwrite).ConfigureAwait(false);
             
             // Log activity
             await _activityService.LogActivityAsync("ProfileUpdate", "Driver profile updated", userId);
@@ -463,10 +458,10 @@ public class DriverService : IDriverService
             driver.Status = DriverAccountStatus.Active;
             driver.ApprovedAt = Timestamp.GetCurrentTimestamp();
             driver.ApprovedBy = approvedBy;
-            driver.UpdatedAt = DateTime.UtcNow.ToFirestoreTimestamp();
+            driver.UpdatedAt = TimestampExtensions.ToFirestoreTimestamp(DateTime.UtcNow);
 
             var docRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document(driver.Id);
-            await docRef.SetAsync(driver, SetOptions.Overwrite);
+            await docRef.SetAsync(driver, SetOptions.Overwrite).ConfigureAwait(false);
 
             await _activityService.LogActivityAsync("DriverApproval", $"Driver {driverId} approved by {approvedBy}", driver.UserId);
             return true;
@@ -487,10 +482,10 @@ public class DriverService : IDriverService
 
             driver.Status = DriverAccountStatus.Suspended;
             driver.ApprovedBy = suspendedBy;
-            driver.UpdatedAt = DateTime.UtcNow.ToFirestoreTimestamp();
+            driver.UpdatedAt = TimestampExtensions.ToFirestoreTimestamp(DateTime.UtcNow);
 
             var docRef = _firestoreDb.Collection(DRIVERS_COLLECTION).Document(driver.Id);
-            await docRef.SetAsync(driver, SetOptions.Overwrite);
+            await docRef.SetAsync(driver, SetOptions.Overwrite).ConfigureAwait(false);
 
             await _activityService.LogActivityAsync("DriverSuspension", $"Driver {driverId} suspended by {suspendedBy}", driver.UserId);
             return true;
@@ -506,10 +501,10 @@ public class DriverService : IDriverService
     {
         try
         {
-            var query = _firestoreDb.Collection(DRIVERS_COLLECTION)
-                .WhereEqualTo("status", DriverAccountStatus.Pending);
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
+                .WhereEqualTo("status", DriverAccountStatus.Pending)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.Select(doc => doc.ConvertTo<DriverProfile>());
         }
         catch (Exception ex)
@@ -560,8 +555,8 @@ public class DriverService : IDriverService
         if (string.IsNullOrWhiteSpace(request.Password))
             errors.Add("Password is required.");
 
-        if (string.IsNullOrWhiteSpace(request.ProfilePhotoBase64))
-            errors.Add("Profile photo is required for drivers.");
+        //if (string.IsNullOrWhiteSpace(request.ProfilePhotoBase64))
+        //    errors.Add("Profile photo is required for drivers.");
 
         // Password validation
         if (request.Password.Length < 8)
@@ -618,11 +613,11 @@ public class DriverService : IDriverService
     {
         try
         {
-            var query = _firestoreDb.Collection(DRIVERS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
                 .WhereEqualTo("driverId", driverId.ToUpperInvariant())
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<DriverProfile>();
         }
         catch (Exception ex)
@@ -636,11 +631,11 @@ public class DriverService : IDriverService
     {
         try
         {
-            var query = _firestoreDb.Collection(DRIVERS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
                 .WhereEqualTo("emailAddress", email.ToLowerInvariant())
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<DriverProfile>();
         }
         catch (Exception ex)
@@ -654,11 +649,11 @@ public class DriverService : IDriverService
     {
         try
         {
-            var query = _firestoreDb.Collection(DRIVERS_COLLECTION)
+            var snapshot = await _firestoreDb.Collection(DRIVERS_COLLECTION)
                 .WhereEqualTo("assignedKekeId", vehicleId.ToUpperInvariant())
-                .Limit(1);
+                .Limit(1)
+                .GetSnapshotAsync().ConfigureAwait(false);
             
-            var snapshot = await query.GetSnapshotAsync();
             return snapshot.Documents.FirstOrDefault()?.ConvertTo<DriverProfile>();
         }
         catch (Exception ex)

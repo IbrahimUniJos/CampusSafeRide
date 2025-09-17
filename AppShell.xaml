@@ -30,11 +30,11 @@
     <!--  Main App Shell  -->
     <TabBar Route="main">
         <ShellContent Title="Home"
-                      ContentTemplate="{DataTemplate local:MainPage}"
+                      ContentTemplate="{DataTemplate views:HomePage}"
                       Icon="{FontImage Glyph=🏠,
                                        FontFamily=SegoeFluentIcons,
                                        Size=30}"
-                      Route="MainPage" />
+                      Route="HomePage" />
 
         <!--  Add more tabs as needed  -->
         <ShellContent Title="Profile"

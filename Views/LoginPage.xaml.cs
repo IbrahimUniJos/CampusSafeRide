@@ -14,10 +14,4 @@ public partial class LoginPage : ContentPage
     {
         await Shell.Current.GoToAsync("//signup");
     }
-
-    private async void OnForgotPasswordTapped(object sender, EventArgs e)
-    {
-        // TODO: Implement forgot password functionality
-        await DisplayAlert("Forgot Password", "Forgot password functionality will be implemented soon.", "OK");
-    }
 }
